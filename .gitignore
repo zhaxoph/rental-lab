@@ -155,3 +155,10 @@ vite.config.ts.timestamp-*
 .nx/cache
 .nx/workspace-data
 .nx/migrate-runs
+
+# Rental Lab
+playwright-report/
+test-results/
+blob-report/
+.env*
+.DS_Store

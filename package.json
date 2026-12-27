@@ -1,0 +1,23 @@
+{
+  "name": "rental-lab",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Playwright and TypeScript tests for a local equipment rental desk, including pricing, confirmations and a simulated inbox.",
+  "type": "module",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "start": "node app/server.mjs",
+    "smoke": "node --test smoke/confirmation.test.mjs",
+    "prove": "node smoke/prove.mjs",
+    "typecheck": "tsc --noEmit",
+    "test": "npm run typecheck && playwright test",
+    "test:api": "playwright test --project=api",
+    "test:ui": "playwright test --project=ui",
+    "report": "playwright show-report"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.63.0",
+    "@types/node": "22.20.4",
+    "typescript": "6.0.3"
+  }
+}

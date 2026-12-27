@@ -1,0 +1,113 @@
+:root {
+  --ink: #133d34;
+  --paper: #f8f5eb;
+  --orange: #ff793f;
+  --rule: #b8c2b5;
+  background: var(--paper);
+  color: var(--ink);
+  font: 16px/1.5 "Segoe UI", sans-serif;
+}
+
+* { box-sizing: border-box; }
+body { width: min(92%, 1060px); margin: auto; }
+h1, h2, p, fieldset, dd { margin: 0; }
+h1, h2, .brand { font-family: Georgia, serif; line-height: 1.1; letter-spacing: -.045em; }
+h1 { font-size: clamp(2.15rem, 4vw, 3.35rem); font-weight: 500; }
+h2 { font-size: 1.85rem; font-weight: 500; }
+
+header, .row, .brand, .intro, button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+header { padding: 23px 0; border-bottom: 1px solid var(--rule); }
+.brand { font-size: 1.75rem; font-weight: bold; gap: 9px; }
+.stamp {
+  font: bold .74rem/1.4 "Courier New", monospace;
+  text-transform: uppercase;
+  letter-spacing: .1em;
+}
+header .stamp { border-left: 3px solid var(--orange); padding-left: 10px; }
+main { max-width: 966px; margin: clamp(36px, 7vh, 76px) auto; }
+.desk { display: grid; grid-template-columns: 1.23fr 1fr; gap: 7%; }
+.intro { margin-bottom: 28px; }
+.intro p { color: #48635a; margin-top: 12px; max-width: 30ch; }
+.camera { width: 37%; flex: none; }
+
+fieldset { padding: 0; border: 0; min-width: 0; }
+label { display: block; font-size: .91rem; font-weight: 600; margin-bottom: 7px; }
+input, select, button {
+  width: 100%;
+  min-height: 49px;
+  padding: 10px 15px;
+  border: 1px solid #889d91;
+  border-radius: 7px;
+  font: inherit;
+  background: #fffdf7;
+  color: inherit;
+}
+.numbers { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin: 20px 0 28px; }
+button {
+  justify-content: center;
+  font-weight: 650;
+  cursor: pointer;
+  background: var(--orange);
+  color: #102d27;
+  border-color: transparent;
+}
+button:hover:enabled { background: #ff935f; }
+button:disabled { cursor: default; opacity: .63; }
+:focus-visible { outline: 3px solid #15796d; outline-offset: 3px; }
+
+.receipt {
+  background: var(--ink);
+  color: var(--paper);
+  padding: clamp(24px, 3vw, 38px);
+  border-radius: 14px;
+  display: flex;
+  flex-direction: column;
+  font-variant-numeric: tabular-nums;
+  min-width: 0;
+}
+.receipt .stamp { color: #ffa575; }
+#reference {
+  margin-top: 10px;
+  color: #c6d8cb;
+  font: .84rem/1.5 "Courier New", monospace;
+  overflow-wrap: anywhere;
+}
+dl { margin: 24px 0; padding-top: 18px; border-top: 1px dashed #7d9b8c; }
+dl .row + .row { margin-top: 12px; }
+.total { padding-top: 14px; border-top: 1px solid #577568; font-weight: 600; }
+.total dd { font-size: 1.95rem; letter-spacing: -.04em; }
+small { font-size: .72rem; color: #c6d8cb; }
+#confirm { background: var(--paper); color: var(--ink); margin-top: auto; }
+#confirm:hover:enabled { background: #ffbd97; }
+#confirm:focus-visible { outline-color: var(--orange); }
+#notice { min-height: 1.5em; margin: 14px 0; }
+#notice.error { color: #992c0b; }
+
+.mail { padding: 24px 0; border-top: 1px solid var(--rule); }
+#count {
+  background: #e0e7d9;
+  border-radius: 50%;
+  min-width: 27px;
+  text-align: center;
+  font: bold .87rem/27px monospace;
+}
+#check { background: transparent; border-color: currentColor; color: inherit; width: auto; min-height: 40px; font-size: .9rem; }
+#check:hover:enabled { background: #e0e7d9; }
+article { border-left: 3px solid var(--orange); margin-top: 22px; padding-left: 16px; overflow-wrap: anywhere; }
+article h3 { font-size: 1rem; margin: 0 0 4px; }
+article p { white-space: pre-line; }
+
+@media (max-width: 760px) {
+  body { width: min(90%, 520px); }
+  .desk { grid-template-columns: 1fr; gap: 28px; }
+  .brand { font-size: 1.45rem; }
+  .stamp { font-size: .67rem; }
+  .mail h2 { font-size: 1.45rem; }
+  .mail .row { gap: 7px; flex-wrap: wrap; }
+  #check { padding: 8px 10px; }
+}
