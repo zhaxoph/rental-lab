@@ -162,3 +162,5 @@ test-results/
 blob-report/
 .env*
 .DS_Store
+dist/
+performance-results/
