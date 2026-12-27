@@ -1,20 +1,33 @@
-# Release review · first cloud workflow
+# Release review · rental confirmation under load
 
-The local suite reproduced the pricing and retry behavior. The first hosted run still needs to establish the performance baseline. The table describes the initial handoff. For later changes, inspect the [run for the revision](https://github.com/zhaxoph/rental-lab/actions/workflows/test.yml) being considered.
+**Decision for [84d8233](https://github.com/zhaxoph/rental-lab/commit/84d823349c5b840988fc7d4d18ad7c02fe39a331d424a3444c68156cadb31a8b) · 27 December 2026.** The demo met the [acceptance criteria](docs/aidlc/spec.md) in [GitHub Actions run 2](https://github.com/zhaxoph/rental-lab/actions/runs/52059845303). All 28 Playwright tests passed. The load test sent 400 confirmations for 200 rentals. Each quote had exactly one matching receipt for $108.00.
 
-| ID | Evidence | Decision at handoff |
+## What k6 measured
+
+Each profile ran against a fresh service on its own GitHub-hosted runner. Times are p95 HTTP durations in milliseconds. Both jobs reported zero failed requests and a 100% check pass rate.
+
+| Profile | Verified rentals | Requests | Checks | Create | Confirm | Read | Inbox |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| [Smoke · 2 VUs](https://github.com/zhaxoph/rental-lab/actions/runs/52059845303/job/160970139579) | 20/20 | 100 | 80 | 4.36 | 27.24 | 0.55 | 0.73 |
+| [Load · 8 VUs](https://github.com/zhaxoph/rental-lab/actions/runs/52059845303/job/160970139674) | 200/200 | 1,000 | 800 | 3.80 | 3.51 | 2.39 | 3.79 |
+
+The smaller run recorded a higher confirmation p95. With only 40 confirmation samples in smoke, a few slow requests can move that percentile substantially. The jobs also used separate runners. Keep the original budgets until repeated runs with the same profile establish a baseline.
+
+## What would block a release
+
+| ID | Evidence | Result for this revision |
 | --- | --- | --- |
-| AC1 | [Pricing matrix](tests/data/quotes.csv) and [saved-state checks](tests/pricing.api.spec.ts). Moving the discount boundary to day four caused the expected failure. | Verified locally. |
-| AC2 | [Confirmation tests](tests/confirmation.api.spec.ts) and [regression proof](smoke/prove.mjs). Removing the repeat guard delivered two receipts and the test caught it. | Verified locally for one process. |
-| AC3 | [Contract tests](perf/contract.test.mjs) reject an absent check, missing receipt, wrong profile or partial sample set. | Validator verified locally. Both k6 workloads await execution. |
-| AC4 | [Evidence checks](perf/evaluate.js) reject missing measurements and p95 values at or above each budget. | Boundaries verified using test inputs. No latency measurements yet. |
-| AC5 | [Port restrictions](perf/contract.js) and [browser preview](tests/preview.ui.spec.ts). The preview loaded only five static assets and a reload cleared the inbox. | Verified locally. The runner and hosted preview remain unverified. |
-| AC6 | The [workflow](.github/workflows/test.yml) separates business checks, Playwright and performance. The offline proof runs without npm dependencies. | Local checks passed. Hosted reports, Codespaces and optional Pages deployment await verification. |
+| AC1 | [Pricing matrix](tests/data/quotes.csv) and [saved-state checks](tests/pricing.api.spec.ts). | Moving the discount boundary to day four caused the expected failure. |
+| AC2 | [Confirmation tests](tests/confirmation.api.spec.ts) and [regression proof](smoke/prove.mjs). | The HTTP test caught the extra receipt after the retry guard was removed. The original code passed. |
+| AC3 | [Contract tests](perf/contract.test.mjs) reject an absent check, missing receipt, wrong profile or partial sample set. | Both jobs recorded all five calls and four checks per rental. |
+| AC4 | [Evidence checks](perf/evaluate.js) reject missing measurements and p95 values at or above each budget. | Confirmation stayed below 400 ms. Creation and both reads stayed below 250 ms. |
+| AC5 | [Port restrictions](perf/contract.js) and [browser preview](tests/preview.ui.spec.ts). | The preview loaded five static files, made no API calls and cleared the inbox on reload. |
+| AC6 | The [workflow](.github/workflows/test.yml) runs the offline proof before any npm installation in its job. | CI uploaded the Playwright report and both k6 reports. The optional Pages job was skipped. |
 
-## Decision after the first run
+## Reviewing a later change
 
 1. Record the commit, Actions link and profile. Compare the request count, verified receipts and samples per step in the k6 artifact with [the criteria](docs/aidlc/spec.md).
 2. If an assertion fails, reproduce it with a single quote before investigating throughput. For an isolated high p95, collect comparable runs using the same workload and runner class. Keep the original failure visible.
 3. Review the smoke and load profiles separately. Any proposed change to a budget needs an explanation and measured examples. A maintainer can then decide whether to enable the public demo.
 
-The in-memory service cannot establish behavior across independent workers, real mail delivery or production capacity.
+The in-memory service cannot establish behavior across independent workers, real mail delivery or production capacity. This review covers GitHub Actions. The browser test served the static build on loopback. Codespaces and a live Pages deployment remain outside this verification.
