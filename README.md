@@ -1,14 +1,16 @@
-# Field Kit | Rental workflow tests
+# Rental Lab · Two clicks, one receipt
 
 _Proyecto principal con Playwright, TypeScript, y k6_
 
 Two cameras cost $20 each per day. A three-day rental qualifies for a 10% discount. The agent confirms the quote twice after a slow response. **The customer should receive one receipt for $108.00.**
 
-This is a self-contained exercise in Playwright, TypeScript and Node.js. All records are fictional. The app, HTTP API and simulated mailbox run on the same machine.
+Both confirmation requests can return HTTP 200 even if an extra receipt goes out. Playwright and k6 verify the saved quote and count the messages in a simulated inbox. The equipment rental desk, API and fictional records are all included.
+
+[Open in GitHub Codespaces](https://github.com/codespaces/new/zhaxoph/rental-lab) · [Inspect CI runs](https://github.com/zhaxoph/rental-lab/actions/workflows/test.yml) · [Read the release review](REVIEW.md)
 
 ## See the tests catch two bugs
 
-With Node.js 22 or later, run these commands in the project folder. Both work offline before installing packages.
+In a Codespace terminal or in a checkout with Node.js 22 or later, run either command. Both work offline before installing packages.
 
 ```sh
 npm run smoke
@@ -26,7 +28,9 @@ The command fails if either defect goes undetected or the original code fails. I
 
 ![A confirmed quote and its single local receipt](docs/desk.png)
 
-## Run the full suite
+## Run the 28 Playwright tests
+
+The [Codespaces setup](.devcontainer/devcontainer.json) installs the dependencies, Chromium and k6. In that environment, skip straight to `npm test`. For a fresh local checkout, run all three commands.
 
 ```sh
 npm ci
@@ -41,12 +45,32 @@ Run `npm run report` to open the HTML report. Failed browser checks retain a scr
 | [15 API pricing tests](tests/pricing.api.spec.ts) | Seven quotes checked against the stored record plus eight invalid requests. The API rejects a caller-supplied price. |
 | [4 API confirmation tests](tests/confirmation.api.spec.ts) | A viewer tries to confirm, a key is missing, multiple attempts overlap, and two quotes compete for the same key. The tests check the saved state and the inbox after each outcome. |
 | [8 browser tests](tests/desk.ui.spec.ts) | Seven quotes go through the form and are read back through the API. The last test confirms, retries, checks the receipt and edits the form to ensure the old receipt clears. |
+| [1 static preview test](tests/preview.ui.spec.ts) | The demo runs under a repository subpath, makes no API calls and clears its inbox on reload. |
 
 The [CSV worksheet](tests/data/quotes.csv) supplies the same inputs and expected prices to the API and UI suites. Expected amounts are written in cents independently of the application calculation. Compare rows C2 and C3 to see the discount boundary.
+
+## Test the same risk under load
+
+The [GitHub Actions workflow](.github/workflows/test.yml) runs the short profile on pull requests and pushes to main. For the larger one, open **Actions → Rental desk checks → Run workflow** and choose **load**. The [runner](perf/run.mjs) starts a new service on a free loopback port and stops it after the run. It accepts no external target.
+
+| Profile | Virtual users | Rentals | HTTP requests | Checks | Command with k6 1.8.2 |
+| --- | ---: | ---: | ---: | ---: | --- |
+| Smoke | 2 | 20 | 100 | 80 | `npm run perf:smoke` |
+| Load | 8 | 200 | 1,000 | 800 | `npm run perf:load` |
+
+Each [journey](perf/rental.k6.js) creates a quote, sends two confirmations together, reads the saved quote and checks the inbox. The initial p95 limits are **250 ms** for creation and each read, and **400 ms** for confirmation. Every check must pass. The [validator](perf/evaluate.js) also rejects incomplete measurements. These are proposed budgets for the demo.
+
+The run summary shows request counts, receipts and latency by step. Download `k6-smoke` or `k6-load` for the JSON and `playwright-report` for browser evidence. Run `npm run test:contracts` without k6 to check the business assertions and rejection of incomplete reports.
 
 ## Try it by hand
 
 Run `npm start`, open [the local desk](http://127.0.0.1:4173) and keep the default values. Click **Create quote**, **Confirm rental**, **Retry confirmation**, then **Check inbox**. Change the duration to two days and create another quote. The new total should be $80 and its inbox should be empty.
+
+In Codespaces, open forwarded port 4173. For an optional static demo, a maintainer can enable GitHub Actions as the Pages source and manually run the workflow on main with **Publish the tested browser demo** selected. Only after all three jobs pass can the five [preview files](cloud/build.mjs) deploy. A reload resets that demo. Performance tests always use the separate HTTP service.
+
+## How I used AI-DLC
+
+I started with a [release question](docs/aidlc/intent.md), wrote [six acceptance criteria](docs/aidlc/spec.md) and split the [implementation plan](docs/aidlc/plan.md) into verifiable changes. The [contributor instructions](AGENTS.md) keep expected prices independent from the code. The [review](REVIEW.md) records what was tested and what would justify changing a budget.
 
 ## What the results establish
 

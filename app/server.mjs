@@ -7,6 +7,7 @@ const assets = new Map([
   ['/', ['index.html', 'text/html']],
   ['/styles.css', ['styles.css', 'text/css']],
   ['/app.js', ['app.js', 'text/javascript']],
+  ['/transport.js', ['transport.js', 'text/javascript']],
 ]);
 
 function json(res, status, value) {

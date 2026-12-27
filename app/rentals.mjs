@@ -1,7 +1,5 @@
-import { randomUUID } from 'node:crypto';
-import { setImmediate as nextTurn } from 'node:timers/promises';
-
 const dailyRates = new Map([['camera', 2000], ['light', 1250]]);
+const nextTurn = () => new Promise(resolve => (globalThis.setImmediate ?? setTimeout)(resolve));
 
 export class RentalError extends Error {
   constructor(status, message) {
@@ -31,7 +29,7 @@ export function createRentals() {
     const subtotalCents = dailyRates.get(equipment) * quantity * days;
     const discountCents = days >= 3 ? Math.round(subtotalCents / 10) : 0;
     const quote = {
-      id: randomUUID(), equipment, quantity, days,
+      id: crypto.randomUUID(), equipment, quantity, days,
       subtotalCents, discountCents, totalCents: subtotalCents - discountCents,
       status: 'draft',
     };

@@ -4,29 +4,111 @@ on:
     branches: [main]
   pull_request:
   workflow_dispatch:
+    inputs:
+      profile:
+        description: Performance profile
+        type: choice
+        options: [smoke, load]
+        default: smoke
+      publish_preview:
+        description: Publish the tested browser demo to GitHub Pages from main
+        type: boolean
+        default: false
 
 permissions:
   contents: read
 
 jobs:
-  tests:
+  contracts:
+    name: Business rules and evidence
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+      - run: npm run smoke
+      - run: npm run prove
+      - run: npm run test:contracts
+      - run: npm run check:scope
+
+  playwright:
+    name: Playwright and TypeScript
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 22
           cache: npm
-      - name: Check that two deliberate defects are detected
-        run: npm run prove
       - run: npm ci
       - run: npx playwright install --with-deps chromium
       - run: npm test
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
-          name: rental-desk-report
+          name: playwright-report
           path: playwright-report/
-          if-no-files-found: ignore
+          if-no-files-found: warn
           retention-days: 7
+      - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+        if: github.event_name == 'workflow_dispatch' && inputs.publish_preview && github.ref == 'refs/heads/main'
+        with:
+          path: dist
+
+  performance:
+    name: k6 rental checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    env:
+      LAB_PROFILE: ${{ inputs.profile || 'smoke' }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+      - uses: grafana/setup-k6-action@c47136d33d365efbeb9ae7266908b5dcf98cdece # v1.3.0
+        with:
+          k6-version: '1.8.2'
+      - run: node perf/run.mjs "$LAB_PROFILE"
+      - name: Add the measured summary to the run
+        if: always() && hashFiles('performance-results/summary.json') != ''
+        run: |
+          echo '### Rental workflow performance' >> "$GITHUB_STEP_SUMMARY"
+          echo 'Measurements from a disposable service on this runner, in milliseconds.' >> "$GITHUB_STEP_SUMMARY"
+          echo '```json' >> "$GITHUB_STEP_SUMMARY"
+          cat performance-results/summary.json >> "$GITHUB_STEP_SUMMARY"
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: k6-${{ env.LAB_PROFILE }}
+          path: performance-results/
+          if-no-files-found: error
+          retention-days: 14
+
+  pages:
+    name: Publish browser demo
+    if: github.event_name == 'workflow_dispatch' && inputs.publish_preview && github.ref == 'refs/heads/main'
+    needs: [contracts, playwright, performance]
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    concurrency: pages
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

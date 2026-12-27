@@ -22,7 +22,7 @@ header, .row, .brand, .intro, button {
   gap: 12px;
 }
 header { padding: 23px 0; border-bottom: 1px solid var(--rule); }
-.brand { font-size: 1.75rem; font-weight: bold; gap: 9px; }
+.brand { font-size: 1.75rem; font-weight: bold; gap: 9px; flex: none; }
 .stamp {
   font: bold .74rem/1.4 "Courier New", monospace;
   text-transform: uppercase;

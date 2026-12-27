@@ -1,6 +1,7 @@
-'use strict';
+import { mode, createQuote, confirm, getInbox } from './transport.js';
 
 const byId = id => document.getElementById(id);
+byId('mode').textContent = mode;
 const form = byId('rental');
 const confirmButton = byId('confirm');
 const inboxButton = byId('check');
@@ -41,16 +42,13 @@ function displayMessages(messages) {
   }
 }
 
-async function request(url, options, onSuccess) {
+async function run(operation, onSuccess) {
   if (pending) return;
   setBusy(true);
   notice.classList.remove('error');
   notice.textContent = 'Working…';
   try {
-    const response = await fetch(url, options);
-    const result = await response.json();
-    if (!response.ok) throw new Error(result.error || 'The request failed.');
-    notice.textContent = onSuccess(result);
+    notice.textContent = onSuccess(await operation());
   } catch (error) {
     notice.classList.add('error');
     notice.textContent = error.message;
@@ -71,11 +69,7 @@ form.addEventListener('submit', event => {
   const equipment = byId('equipment').value;
   const quantity = byId('quantity').valueAsNumber;
   const days = byId('days').valueAsNumber;
-  request('/api/quotes', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ equipment, quantity, days })
-  }, result => {
+  run(() => createQuote({ equipment, quantity, days }), result => {
     displayQuote(result);
     displayMessages([]);
     return 'Quote ready. Review the total before confirming.';
@@ -83,17 +77,14 @@ form.addEventListener('submit', event => {
 });
 
 confirmButton.addEventListener('click', () => {
-  request('/api/quotes/' + encodeURIComponent(quote.id) + '/confirm', {
-    method: 'POST',
-    headers: { 'x-role': 'agent', 'Idempotency-Key': 'desk-' + quote.id }
-  }, result => {
+  run(() => confirm(quote.id, 'desk-' + quote.id), result => {
     displayQuote(result);
     return 'Rental confirmed. The local inbox may take a moment to update.';
   });
 });
 
 inboxButton.addEventListener('click', () => {
-  request('/api/inbox?quoteId=' + encodeURIComponent(quote.id), {}, ({ messages }) => {
+  run(() => getInbox(quote.id), ({ messages }) => {
     displayMessages(messages);
     return messages.length ? 'Inbox updated.' : 'No messages for this quote yet.';
   });

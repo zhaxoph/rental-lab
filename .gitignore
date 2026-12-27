@@ -164,3 +164,11 @@ blob-report/
 .DS_Store
 dist/
 performance-results/
+*.pem
+*.key
+*.har
+*.pfx
+*.p12
+*.zip
+*.bundle
+playwright/.auth/
