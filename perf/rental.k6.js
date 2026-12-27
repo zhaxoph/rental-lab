@@ -13,7 +13,7 @@ export const options = {
   scenarios: { confirmations: { executor: 'per-vu-iterations', vus, iterations, maxDuration: '90s' } },
   maxRedirects: 0,
   systemTags: ['status', 'method', 'name', 'scenario', 'check', 'expected_response'],
-  summaryTrendStats: ['med', 'p(95)', 'p(99)', 'max'],
+  summaryTrendStats: ['count', 'med', 'p(95)', 'p(99)', 'max'],
   thresholds: {
     checks: ['rate==1'],
     http_req_failed: ['rate==0'],
@@ -62,12 +62,15 @@ export default function () {
 
 export function handleSummary(data) {
   const m = data.metrics;
+  const byStep = key => Object.fromEntries(Object.keys(budgets).map(step =>
+    [step, m[`http_req_duration{step:${step}}`]?.values[key] ?? null]));
   const summary = {
     profile, target, requests: m.http_reqs?.values.count, iterations: m.iterations?.values.count,
     verified: m.verified_receipts?.values.count, checkRate: m.checks?.values.rate,
+    checkCount: m.checks?.values.passes + m.checks?.values.fails,
     failureRate: m.http_req_failed?.values.rate,
-    p95: Object.fromEntries(Object.keys(budgets).map(step =>
-      [step, m[`http_req_duration{step:${step}}`]?.values['p(95)'] ?? null])),
+    samples: byStep('count'),
+    p95: byStep('p(95)'),
   };
   return {
     stdout: JSON.stringify(summary, null, 2) + '\n',

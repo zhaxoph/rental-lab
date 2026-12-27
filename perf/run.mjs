@@ -16,10 +16,12 @@ const app = createServer().listen(0, '127.0.0.1');
 await once(app, 'listening');
 try {
   const port = app.address().port;
+  // Keep user-level k6 settings from overriding the CI workload or its outputs.
+  const env = Object.fromEntries(Object.entries(process.env).filter(([key]) => !/^K6_/i.test(key)));
   const child = spawn('k6', [
     'run', '--quiet', '--no-usage-report', '-e', 'LAB_PORT=' + port,
     '-e', 'LAB_PROFILE=' + profile, 'perf/rental.k6.js',
-  ], { stdio: 'inherit', timeout: 120_000, env: { ...process.env, NO_PROXY: '127.0.0.1' } });
+  ], { stdio: 'inherit', timeout: 120_000, env: { ...env, NO_PROXY: '127.0.0.1' } });
   const [code] = await once(child, 'exit');
   if (code !== 0) throw new Error('k6 failed or was interrupted. Exit code ' + code);
   const summary = JSON.parse(await readFile('performance-results/summary.json', 'utf8'));

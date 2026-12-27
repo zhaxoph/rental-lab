@@ -43,20 +43,27 @@ test('AC3 | both performance profiles require all five calls and one receipt per
     const cfg = profileFor(profile);
     assert.equal(cfg.vus * cfg.iterations, n);
     const complete = {
-      profile, iterations: n, requests: 5 * n, verified: n, checkRate: 1, failureRate: 0,
+      profile, iterations: n, requests: 5 * n, verified: n, checkCount: 4 * n, checkRate: 1, failureRate: 0,
+      samples: { create: n, confirm: 2 * n, read: n, inbox: n },
       p95: { create: 1, confirm: 1, read: 1, inbox: 1 },
     };
     assert.deepEqual(evaluate(complete, profile), []);
-    for (const field of ['verified', 'iterations', 'requests', 'checkRate', 'failureRate', 'profile']) {
+    for (const field of ['verified', 'iterations', 'requests', 'checkCount', 'checkRate', 'failureRate', 'profile']) {
       assert.ok(evaluate({ ...complete, [field]: undefined }, profile).length > 0, field);
     }
     assert.ok(evaluate({ ...complete, verified: n - 1 }, profile).length > 0);
+    assert.deepEqual(evaluate({ ...complete, checkCount: 4 * n - 1 }, profile), ['check count']);
+    const partial = { ...complete.samples, confirm: 2 * n - 1 };
+    assert.deepEqual(evaluate({ ...complete, samples: partial }, profile), ['confirm samples']);
     assert.ok(evaluate({ ...complete, failureRate: 0.001 }, profile).length > 0);
   }
 });
 
 test('AC4 | missing, invalid and at-limit p95 results block acceptance', () => {
-  const base = { profile: 'smoke', iterations: 20, requests: 100, verified: 20, checkRate: 1, failureRate: 0 };
+  const base = {
+    profile: 'smoke', iterations: 20, requests: 100, verified: 20, checkCount: 80, checkRate: 1, failureRate: 0,
+    samples: { create: 20, confirm: 40, read: 20, inbox: 20 },
+  };
   const passing = { create: 249, confirm: 399, read: 249, inbox: 249 };
   assert.deepEqual(evaluate({ ...base, p95: passing }, 'smoke'), []);
   for (const step of Object.keys(passing)) {
