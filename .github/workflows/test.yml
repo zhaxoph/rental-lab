@@ -63,11 +63,18 @@ jobs:
           path: dist
 
   performance:
-    name: k6 rental checks
+    name: k6 rental checks (${{ matrix.profile }})
     runs-on: ubuntu-latest
     timeout-minutes: 6
+    strategy:
+      fail-fast: false
+      matrix:
+        # Both workloads on main, one selected workload on dispatch, smoke on PRs.
+        profile: >-
+          ${{ fromJSON(github.event_name == 'push' && '["smoke","load"]' ||
+                      inputs.profile == 'load' && '["load"]' || '["smoke"]') }}
     env:
-      LAB_PROFILE: ${{ inputs.profile || 'smoke' }}
+      LAB_PROFILE: ${{ matrix.profile }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -82,7 +89,7 @@ jobs:
       - name: Add the measured summary to the run
         if: always() && hashFiles('performance-results/summary.json') != ''
         run: |
-          echo '### Rental workflow performance' >> "$GITHUB_STEP_SUMMARY"
+          echo "### Rental workflow performance ($LAB_PROFILE)" >> "$GITHUB_STEP_SUMMARY"
           echo 'Measurements from a disposable service on this runner, in milliseconds.' >> "$GITHUB_STEP_SUMMARY"
           echo '```json' >> "$GITHUB_STEP_SUMMARY"
           cat performance-results/summary.json >> "$GITHUB_STEP_SUMMARY"

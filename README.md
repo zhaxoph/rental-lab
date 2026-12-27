@@ -1,5 +1,7 @@
 # Rental Lab · Two clicks, one receipt
 
+[![Rental desk checks](https://github.com/zhaxoph/rental-lab/actions/workflows/test.yml/badge.svg?branch=main)](https://github.com/zhaxoph/rental-lab/actions/workflows/test.yml)
+
 _Proyecto principal con Playwright, TypeScript, y k6_
 
 Two cameras cost $20 each per day. A three-day rental qualifies for a 10% discount. The agent confirms the quote twice after a slow response. **The customer should receive one receipt for $108.00.**
@@ -51,7 +53,7 @@ The [CSV worksheet](tests/data/quotes.csv) supplies the same inputs and expected
 
 ## Test the same risk under load
 
-The [GitHub Actions workflow](.github/workflows/test.yml) runs the short profile on pull requests and pushes to main. For the larger one, open **Actions → Rental desk checks → Run workflow** and choose **load**. The [runner](perf/run.mjs) starts a new service on a free loopback port and stops it after the run. It accepts no external target.
+The [GitHub Actions workflow](.github/workflows/test.yml) runs smoke on pull requests and both profiles on pushes to main. To repeat one profile, open **Actions → Rental desk checks → Run workflow** and select **smoke** or **load**. The [runner](perf/run.mjs) starts a new service on a free loopback port and stops it after the run. It accepts no external target.
 
 | Profile | Virtual users | Rentals | HTTP requests | Checks | Command with k6 1.8.2 |
 | --- | ---: | ---: | ---: | ---: | --- |
