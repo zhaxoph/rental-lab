@@ -1,21 +1,71 @@
-MIT License
+Rental Lab Evaluation License 1.0
+Copyright (c) 2026 Arturo Martinez (@zhaxoph). All rights reserved.
 
-Copyright (c) 2026 Arturo Martinez
+Scope
 
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
+This license covers the original code, tests, fixtures, documentation and
+assets in versions of Rental Lab that carry this license. Third-party
+materials and dependencies keep their own licenses.
 
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
+Evaluation
 
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
+Subject to these terms, Arturo Martinez grants you a free, nonexclusive,
+worldwide license to inspect the project for personal study, technical
+review or hiring evaluation. Employers and their reviewers may evaluate
+this portfolio.
+
+For these purposes you may download, clone, build and run the project and
+its tests locally or in a private environment, including Codespaces and
+private CI. You may make the temporary copies and changes needed to run
+the tests, reproduce results and investigate failures. You may share your
+own findings and measurements under the attribution terms below.
+
+AI-assisted review
+
+You may let an AI tool process the material needed to explain, summarize
+or critique this project for your evaluation. Use a tool configured to
+exclude that material from model training and reuse outside the review.
+Limit AI output to explanations and findings in prose. Do not request
+reproductions of code, tests or fixtures. This permission covers
+transient processing for the review only.
+
+Other uses
+
+Uses beyond the permissions above require prior written permission from
+Arturo Martinez. This includes the following activities, whether carried
+out directly or through an automated tool.
+
+- Republish, redistribute, sublicense, sell, publicly host or offer the
+  project or modified copies as a service.
+- Copy or adapt project material into another codebase, product, template,
+  client deliverable, portfolio or interview submission.
+- Extract or regenerate the implementation for reuse, add project material
+  to a reusable dataset or retrieval index, or use it to train, fine-tune
+  or evaluate AI models.
+
+Attribution
+
+Keep this license and the copyright notice with your source copies.
+Credit Arturo Martinez (@zhaxoph), name Rental Lab and link to
+https://github.com/zhaxoph/rental-lab in any evaluation or summary you
+share under this license, including AI-assisted reports. Do not present
+the work as your own. Attribution alone grants no additional rights.
+
+Independent rights
+
+This license does not limit rights provided by applicable law, GitHub's
+Terms of Service or a separate license. Earlier versions released under
+MIT remain available under those terms. This license does not revoke
+permissions previously granted for that material.
+
+Permission requests
+
+Contact Arturo Martinez at https://www.linkedin.com/in/arturo-martinez-qa
+and describe the material and intended use.
+
+Disclaimer
+
+The project is provided as is, without warranty of any kind, express or
+implied, including merchantability, fitness for a particular purpose and
+noninfringement. To the extent permitted by law, the author is not liable
+for claims, damages or other liability arising from use of the project.

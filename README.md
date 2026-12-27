@@ -8,7 +8,7 @@ Two cameras cost $20 each per day. A three-day rental qualifies for a 10% discou
 
 Both confirmation requests can return HTTP 200 even if an extra receipt goes out. Playwright and k6 verify the saved quote and count the messages in a simulated inbox. The equipment rental desk, API and fictional records are all included.
 
-[Open in GitHub Codespaces](https://github.com/codespaces/new/zhaxoph/rental-lab) · [Inspect CI runs](https://github.com/zhaxoph/rental-lab/actions/workflows/test.yml) · [Read the release review](REVIEW.md)
+[Open in GitHub Codespaces](https://github.com/codespaces/new/zhaxoph/rental-lab) · [Inspect CI runs](https://github.com/zhaxoph/rental-lab/actions/workflows/test.yml) · [Read the release review](REVIEW.md) · [AI use and attribution](#ai-use-and-attribution)
 
 ## See the tests catch two bugs
 
@@ -79,3 +79,13 @@ I started with a [release question](docs/aidlc/intent.md), wrote [six acceptance
 Each Playwright test starts an [isolated server](tests/fixtures.ts) on a free loopback port. There are no shared accounts, fixed delays or retries. The [mailbox](app/rentals.mjs) appends each delivery and waits for queued work before reporting its contents. Storing only the latest receipt would conceal a second delivery.
 
 The role header simulates a product permission. State lives in one process and disappears on restart. These tests cover overlapping requests within that process. Production authentication, delivery through a real email provider and recovery after a crash are outside this exercise.
+
+## AI use and attribution
+
+You can clone Rental Lab, run its tests and investigate failures privately for personal study, technical review or hiring. The [Rental Lab Evaluation License](LICENSE) covers this version. [Earlier MIT versions](https://github.com/zhaxoph/rental-lab/blob/aa8451a85a4e97551ffbb9cefd4771c3484b06dd847fc0c459d7dc90c94e465c/LICENSE) retain their original terms.
+
+- **AI review.** You may ask how the inbox check catches duplicate receipts. Keep AI output to explanations and findings in prose. Do not ask for copies of code, tests or fixtures. Choose a tool that excludes the material from training and reuse beyond the review.
+- **Reuse.** [Ask me first](https://www.linkedin.com/in/arturo-martinez-qa) for written permission to copy the implementation into another project, redistribute it, publish a hosted copy, build a reusable dataset or retrieval index, or train, fine-tune or evaluate AI models with it.
+- **Credit.** Keep the license and copyright notice with source copies. Include the following credit in shared reviews and summaries, including AI-assisted ones. Credit alone does not authorize reuse.
+
+> [Rental Lab](https://github.com/zhaxoph/rental-lab) by Arturo Martinez (@zhaxoph)
