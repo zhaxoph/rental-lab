@@ -2,15 +2,57 @@
 
 [![Rental desk checks](https://github.com/zhaxoph/rental-lab/actions/workflows/test.yml/badge.svg?branch=main)](https://github.com/zhaxoph/rental-lab/actions/workflows/test.yml)
 
-_Proyecto principal con Playwright, TypeScript, y k6_
-
 Two cameras cost $20 each per day. A three-day rental qualifies for a 10% discount. The agent confirms the quote twice after a slow response. **The customer should receive one receipt for $108.00.**
 
 Both confirmation requests can return HTTP 200 even if an extra receipt goes out. Playwright and k6 verify the saved quote and count the messages in a simulated inbox. The equipment rental desk, API and fictional records are all included.
 
 [Open in GitHub Codespaces](https://github.com/codespaces/new/zhaxoph/rental-lab) · [Inspect CI runs](https://github.com/zhaxoph/rental-lab/actions/workflows/test.yml) · [Read the release review](REVIEW.md) · [AI use and attribution](#ai-use-and-attribution)
 
-## See the tests catch two bugs
+## Watch your own test run
+
+In a Codespace, run `npm test` followed by `npm run report`. For a local checkout, [install the dependencies first](#run-the-28-playwright-tests). Open any of the nine **ui** results and expand **Videos**. Each test records its own browser actions and result. The 19 API tests run without a browser. Failed browser tests also keep a trace and a screenshot.
+
+[The Playwright config](playwright.config.ts) selects `playcast: { language, mode }`. The [shared fixture](tests/fixtures.ts) starts and stops the recorder. [Explicit checks](tests/desk-value.ts) add the prices and inbox count to the video. No extra replay is needed for these tests.
+
+| Setting | Choices | Default |
+| --- | --- | --- |
+| `PLAYCAST_LANG` | `en` or `es` | `en` |
+| `PLAYCAST_MODE` | `on`, `retain-on-failure` or `off` | `on` |
+
+In Codespaces, run `PLAYCAST_LANG=es npm run test:ui` for Spanish. In PowerShell, set `$env:PLAYCAST_LANG = 'es'` and run `npm run test:ui`. Run `npm run report` to view the latest results.
+
+**En español** · Cada prueba de interfaz genera su propio video. Para conservar solo los fallos, elegí `retain-on-failure`. El idioma cambia las anotaciones y el resultado. La interfaz de Rental Desk sigue en inglés.
+
+## Watch the retry reach the inbox
+
+[![Two successful HTTP confirmations still produce two receipts in the deliberately broken copy. Playcast marks the count in red.](docs/evidence/03-duplicado.png)](https://raw.githubusercontent.com/zhaxoph/rental-lab/main/docs/evidence/00-recorrido-completo.mp4)
+
+[Watch in English (MP4)](https://raw.githubusercontent.com/zhaxoph/rental-lab/main/docs/evidence/00-recorrido-completo.mp4) · [Ver en español (MP4)](https://raw.githubusercontent.com/zhaxoph/rental-lab/main/docs/evidence/es/00-recorrido-completo.mp4)
+
+| Scenario | English | Español |
+| --- | --- | --- |
+| Control | [One receipt](docs/evidence/01-confirmacion.png) | [Un recibo](docs/evidence/es/01-confirmacion.png) |
+| Pricing defect | [Missing discount](docs/evidence/02-descuento.png) | [Descuento omitido](docs/evidence/es/02-descuento.png) |
+| Delivery defect | [Duplicate receipt](docs/evidence/03-duplicado.png) | [Recibo duplicado](docs/evidence/es/03-duplicado.png) |
+
+I built [Playcast](https://github.com/zhaxoph/playcast) to show what the browser displayed when each check ran. Select a timestamp in the report to see the check. English is the default for Rental Lab. The captions, scene titles and report follow the selected language. The app, HTTP responses and observed values stay exactly as recorded.
+
+The optional gallery below adds two deliberately broken copies of the app for comparison. In [Codespaces](https://github.com/codespaces/new/zhaxoph/rental-lab), wait for setup, run the commands below and open forwarded port **4174**. For a [local checkout](#run-the-28-playwright-tests), install the dependencies and Chromium first.
+
+```sh
+npm run evidence
+npm run evidence:open
+```
+
+For Spanish, run `npm run evidence:es`. Use `npm run evidence:both` to record both languages and verify all 15 results agree. Open `test-results/evidence/Playcast-EN-ES.html` or follow the EN / ES link printed by `npm run evidence:open`. Switch languages at the same point in a scene. The single HTML file works offline.
+
+**En español** · Ejecutá `npm run evidence:es` y después `npm run evidence:open`. Para cambiar de idioma durante la reproducción, grabá con `npm run evidence:both` y abrí `Playcast-EN-ES.html`. Las anotaciones y el informe se traducen. Rental Desk conserva su interfaz en inglés.
+
+Each run starts fresh local services for the three [browser scenarios](evidence/scenarios.mjs). It writes three WebMs, three screenshots, a combined MP4, a JSON summary and an offline report under `test-results/evidence/en/` or `es/`. The root `index.html` opens the latest run. Recording one language replaces its own report and clears the combined player. Run `npm run evidence:check` with both reports to rebuild it. An explicit `--lang` flag (e.g. `npm run evidence -- --lang en`) overrides `PLAYCAST_LANG`.
+
+The [pinned Playcast distribution](vendor/zhaxoph-playcast-2.2.0.tgz) installs with `npm ci`. You do not need a token or an account with a package registry. The [Playcast Attribution License](vendor/PLAYCAST-LICENSE) applies to that package. Credit for these recordings goes to [Arturo Martinez (@zhaxoph)](https://github.com/zhaxoph).
+
+## See the HTTP tests catch two bugs
 
 In a Codespace terminal or in a checkout with Node.js 22 or later, run either command. Both work offline before installing packages.
 
@@ -23,12 +65,12 @@ The [smoke test](smoke/confirmation.test.mjs) creates a quote through HTTP and s
 
 | Change | What the test catches |
 | --- | --- |
-| Start the discount on day four | The third day costs $120 instead of $108. |
+| Start the discount on day four | The three-day rental costs $120 instead of $108. |
 | Remove the guard against repeat confirmations | Two receipts reach the inbox for the same quote. |
 
 The command fails if either defect goes undetected or the original code fails. It leaves your working files untouched.
 
-![A confirmed quote and its single local receipt](docs/desk.png)
+The browser recording shows a user retrying after a response. The HTTP tests send the two requests concurrently. The two paths exercise different timing and verify the same receipt rule.
 
 ## Run the 28 Playwright tests
 
@@ -62,7 +104,7 @@ The [GitHub Actions workflow](.github/workflows/test.yml) runs smoke on pull req
 
 Each [journey](perf/rental.k6.js) creates a quote, sends two confirmations together, reads the saved quote and checks the inbox. The initial p95 limits are **250 ms** for creation and each read, and **400 ms** for confirmation. Every check must pass. The [validator](perf/evaluate.js) also rejects incomplete measurements. These are proposed budgets for the demo.
 
-The run summary shows request counts, receipts and latency by step. Download `k6-smoke` or `k6-load` for the JSON and `playwright-report` for browser evidence. Run `npm run test:contracts` without k6 to check the business assertions and rejection of incomplete reports.
+The run summary shows request counts, receipts and latency by step. Download `k6-smoke` or `k6-load` for the performance JSON, `playwright-report` for the test suite, `http-evidence` for the concurrent requests and `playcast-evidence` for the video report. Run `npm run test:contracts` without k6 to check the business assertions and rejection of incomplete reports.
 
 ## Try it by hand
 
@@ -72,11 +114,11 @@ In Codespaces, open forwarded port 4173. For an optional static demo, a maintain
 
 ## How I used AI-DLC
 
-I started with a [release question](docs/aidlc/intent.md), wrote [six acceptance criteria](docs/aidlc/spec.md) and split the [implementation plan](docs/aidlc/plan.md) into verifiable changes. The [contributor instructions](AGENTS.md) keep expected prices independent from the code. The [review](REVIEW.md) records what was tested and what would justify changing a budget.
+I started with a [release question](docs/aidlc/intent.md), wrote [acceptance criteria](docs/aidlc/spec.md) and split the [implementation plan](docs/aidlc/plan.md) into verifiable changes. The [contributor instructions](AGENTS.md) keep expected prices independent from the code. The [review](REVIEW.md) records what was tested and what would justify changing a budget.
 
 ## What the results establish
 
-Each Playwright test starts an [isolated server](tests/fixtures.ts) on a free loopback port. There are no shared accounts, fixed delays or retries. The [mailbox](app/rentals.mjs) appends each delivery and waits for queued work before reporting its contents. Storing only the latest receipt would conceal a second delivery.
+Each Playwright test uses an isolated server on a free loopback port. The [desk fixture](tests/fixtures.ts) gives each scenario a fresh service. Playwright assertions wait for the UI. Brief pauses keep annotations readable in the recording. Failed tests are not automatically rerun. The [mailbox](app/rentals.mjs) appends each delivery and waits for queued work before reporting its contents. Storing only the latest receipt would conceal a second delivery.
 
 The role header simulates a product permission. State lives in one process and disappears on restart. These tests cover overlapping requests within that process. Production authentication, delivery through a real email provider and recovery after a crash are outside this exercise.
 

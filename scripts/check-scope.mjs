@@ -30,8 +30,8 @@ for (const path of files) {
 
 const spec = read('docs/aidlc/spec.md');
 const review = read('REVIEW.md');
-for (const id of ['AC1', 'AC2', 'AC3', 'AC4', 'AC5', 'AC6']) {
+for (const id of ['AC1', 'AC2', 'AC3', 'AC4', 'AC5', 'AC6', 'AC7']) {
   assert(spec.includes('| ' + id + ' |') && review.includes('| ' + id + ' |'), 'Missing review for ' + id);
 }
 assert.equal(read('tests/data/quotes.csv').trim().split(/\r?\n/).length, 8, 'Review the pricing matrix');
-console.log('Checked source paths, local links, seven quote fixtures and six acceptance criteria.');
+console.log('Checked source paths, local links, seven quote fixtures and seven acceptance criteria.');

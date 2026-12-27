@@ -1,7 +1,8 @@
 import { once } from 'node:events';
 import { readdirSync, readFileSync } from 'node:fs';
 import { createServer } from 'node:http';
-import { expect, test } from '@playwright/test';
+import { expect, test } from '@zhaxoph/playcast/test';
+import { expectDeskValue } from './desk-value.js';
 
 test('the tab-only preview delivers one receipt under /rental-lab/ and resets on reload', async ({ page }) => {
   const dist = new URL('../dist/', import.meta.url);
@@ -30,7 +31,7 @@ test('the tab-only preview delivers one receipt under /rental-lab/ and resets on
     await page.goto(origin + '/rental-lab/');
     await expect(page.getByText('Demo in this tab only. Reload to reset.')).toBeVisible();
     await page.getByRole('button', { name: 'Create quote' }).click();
-    await expect(page.getByTestId('total')).toHaveText('$108.00');
+    await expectDeskValue(page, 'total', '$108.00');
     const id = await page.getByTestId('quote-id').innerText();
     await page.getByRole('button', { name: 'Confirm rental' }).click();
     await page.getByRole('button', { name: 'Retry confirmation' }).click();
@@ -40,7 +41,7 @@ test('the tab-only preview delivers one receipt under /rental-lab/ and resets on
     await expect(receipt).toContainText(`Your rental ${id} is confirmed for $108.00 USD.`);
 
     await page.reload();
-    await expect(page.getByTestId('message-count')).toHaveText('0');
+    await expectDeskValue(page, 'receipts', '0');
     await expect(page.getByTestId('inbox')).toBeEmpty();
     await expect(page.getByRole('button', { name: 'Check inbox' })).toBeDisabled();
     await expect(page.getByTestId('quote-id')).toHaveText('Create a quote to see the total.');

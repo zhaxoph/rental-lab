@@ -34,9 +34,16 @@ jobs:
       - run: npm run prove
       - run: npm run test:contracts
       - run: npm run check:scope
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: http-evidence
+          path: test-results/rental-proof/*.json
+          if-no-files-found: error
+          retention-days: 14
 
   playwright:
-    name: Playwright and TypeScript
+    name: Playwright, TypeScript and Playcast
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -50,6 +57,18 @@ jobs:
       - run: npm ci
       - run: npx playwright install --with-deps chromium
       - run: npm test
+      - name: Verify one Playcast video per UI test
+        run: node scripts/check-recordings.mjs
+      - name: Verify the same three recorded scenarios in English and Spanish
+        if: ${{ !cancelled() }}
+        run: npm run evidence:both
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: playcast-evidence
+          path: test-results/evidence/
+          if-no-files-found: error
+          retention-days: 14
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:

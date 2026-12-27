@@ -1,5 +1,5 @@
 import { once } from 'node:events';
-import { test as base } from '@playwright/test';
+import { test as base } from '@zhaxoph/playcast/test';
 import { createServer } from '../app/server.mjs';
 
 // Give each test an empty desk. Concurrent tests never need a shared reset endpoint.
@@ -21,4 +21,4 @@ export const test = base.extend({
   },
 });
 
-export { expect } from '@playwright/test';
+export { expect } from '@zhaxoph/playcast/test';

@@ -1,0 +1,59 @@
+Playcast Attribution License 1.0
+Copyright (c) 2026 Arturo Martinez (@zhaxoph). All rights reserved.
+https://github.com/zhaxoph/playcast
+
+1. Permitted use
+
+Subject to these terms, Arturo Martinez grants you a worldwide, royalty-free,
+nonexclusive license to download, install and run this version of Playcast
+for personal, educational and professional use, including paid client work,
+internal tooling, automated testing and continuous integration.
+
+You may make the copies needed for those uses and adapt the tool privately
+for your own team. You may publish scripts that call Playcast and installation
+instructions that point to the official repository. Keep this license and the
+copyright notice with all copies. Identify any private modifications accurately.
+
+2. Reports and attribution
+
+You may share or sell the test results, reports, screenshots and recordings
+you produce, subject to any rights in the material you capture. Preserve the
+Playcast credit on shared outputs. If the medium cannot display it, include
+this credit alongside the output or in its accompanying documentation.
+
+Playcast by Arturo Martinez (@zhaxoph) — https://github.com/zhaxoph/playcast
+
+Give the same credit in published integrations and demonstrations. Do not
+present Playcast as your own work, remove or conceal the author credit, or
+imply that Arturo Martinez endorses your product or results.
+
+3. Other uses
+
+Prior written permission from Arturo Martinez is required to redistribute
+the tool or modified versions, publish a repackaged implementation, sublicense
+or sell the tool, offer it as a hosted recording service to third parties,
+or release it under another name or brand. Attribution alone does not grant
+these permissions.
+
+AI-assisted explanation of the tool is allowed. This license does not permit
+adding its implementation to training datasets, training or fine-tuning
+models on it, or using automated tools to reproduce it for redistribution.
+
+4. Scope and contact
+
+This license covers the original Playcast implementation, documentation and
+examples distributed with it. It does not change the licenses of third-party
+dependencies, or restrict independent rights under applicable law, GitHub's
+Terms of Service or a separate agreement.
+
+For additional permissions contact Arturo Martinez at
+https://www.linkedin.com/in/arturo-martinez-qa
+
+5. Disclaimer
+
+The software is provided as is, without warranty of any kind, express or
+implied, including merchantability, fitness for a particular purpose and
+noninfringement. To the extent permitted by law, the author is not liable
+for claims, damages or other liability arising from the software or its use.
+You are responsible for obtaining permission to record and share the content
+that appears on your screen.

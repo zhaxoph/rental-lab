@@ -4,11 +4,15 @@
   "private": true,
   "description": "Test rental pricing and duplicate confirmations with Playwright, TypeScript and k6.",
   "type": "module",
-  "engines": { "node": ">=22" },
+  "engines": {
+    "node": ">=22"
+  },
   "scripts": {
     "start": "node app/server.mjs",
     "smoke": "node --test smoke/confirmation.test.mjs",
     "prove": "node smoke/prove.mjs",
+    "evidence": "node evidence/run.mjs",
+    "evidence:open": "node evidence/serve.mjs",
     "typecheck": "tsc --noEmit",
     "build:preview": "node cloud/build.mjs",
     "test:contracts": "node --test perf/contract.test.mjs",
@@ -18,11 +22,17 @@
     "test": "npm run typecheck && npm run build:preview && playwright test",
     "test:api": "playwright test --project=api",
     "test:ui": "npm run build:preview && playwright test --project=ui",
-    "report": "playwright show-report"
+    "report": "playwright show-report",
+    "evidence:en": "node evidence/run.mjs --lang en",
+    "evidence:es": "node evidence/run.mjs --lang es",
+    "evidence:both": "npm run evidence:es && npm run evidence:en && npm run evidence:check",
+    "evidence:check": "node evidence/check.mjs"
   },
   "devDependencies": {
     "@playwright/test": "1.63.0",
+    "playwright": "1.63.0",
     "@types/node": "22.20.4",
+    "@zhaxoph/playcast": "file:vendor/zhaxoph-playcast-2.2.0.tgz",
     "typescript": "6.0.3"
   }
 }

@@ -1,0 +1,326 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; media-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Playcast · Rental Lab</title>
+<link rel="icon" href="data:,">
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--ink:#f8f6fc;--muted:#b9b6c6;--rule:#3d394c;--lavender:#cdb9ff;--green:#7ddbb9;--coral:#ffad90;--paper:#191723;--deep:#0f0e15}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.45 "Segoe UI",system-ui,sans-serif}
+main{width:min(1520px,93%);margin:auto}
+button,input{font:inherit;color:inherit;cursor:pointer}
+button{border:0;padding:0;background:none;text-align:left}
+button:focus-visible,summary:focus-visible,input:focus-visible,video:focus-visible{outline:3px solid var(--lavender);outline-offset:4px;border-radius:4px}
+button svg{width:20px;height:20px;flex:none}
+header,.brand,.languages,.actions,.credit,.readout,.toolbar,#play,#fullscreen,#finding{display:flex;align-items:center}
+header,.actions,.credit{justify-content:space-between;gap:12px}
+header{padding:clamp(14px,2.6vh,30px) 0;border-bottom:1px solid var(--rule);margin-bottom:clamp(18px,3.4vh,38px)}
+.brand{gap:10px;font-size:24px;letter-spacing:-.045em;font-weight:700}
+.brand svg{width:34px;height:34px}
+.brand span{color:#dbd6e9;font-size:18px;letter-spacing:-.02em;font-weight:450;white-space:nowrap}
+.brand span:before{content:"/";color:#807794;margin-right:10px}
+.languages{background:#100f17;padding:4px;border-radius:9px;gap:3px}
+.languages button{font-size:14px;line-height:1;font-weight:600;padding:11px 16px;border-radius:6px;color:var(--muted)}
+.languages button:hover,.scene:hover{background:#292636}
+.languages button[aria-pressed=true]{color:#25193b;background:var(--lavender)}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) clamp(280px,24vw,360px);gap:clamp(22px,2.8vw,48px)}
+figure{margin:0;min-width:0}
+.stage{background:var(--deep);border-radius:8px;overflow:hidden}
+video{display:block;width:100%;aspect-ratio:1640 / 960;max-height:max(330px,calc(100vh - 300px));object-fit:contain;cursor:pointer;background:#0a0a0c}
+.stage:fullscreen{display:flex;flex-direction:column;border-radius:0}
+.stage:fullscreen video{flex:1;min-height:0;max-height:none;aspect-ratio:auto}
+.toolbar{width:100%;height:56px;padding:0 12px;gap:12px}
+.toolbar button{height:38px;min-width:38px;justify-content:center}
+#play{gap:7px;color:var(--lavender);font-size:14px;font-weight:620}
+#play svg{height:17px;width:17px}
+.toolbar button:hover{color:white;background:#292537;border-radius:5px}
+#seek{flex:1;display:block;min-width:32px;width:8em;accent-color:var(--lavender);margin:0}
+.readout,time,.stamp,.number{font:14px/1.4 Consolas,"SFMono-Regular",monospace;font-variant-numeric:tabular-nums}
+.readout{gap:7px;color:var(--muted)}
+#elapsed{color:white}
+.actions{flex-wrap:wrap;margin:22px 0 6px}
+h1{font-size:clamp(24px,2.15vw,34px);font-weight:600;line-height:1.2;letter-spacing:-.034em;margin:0}
+#finding{gap:8px;font-size:14px;padding:9px 13px;border:1px solid #645779;border-radius:6px;color:var(--lavender);font-weight:600}
+#finding:hover{background:#30283e}
+p{margin:0;font-size:16px;line-height:1.52;color:#d4cedf}
+#explain{max-width:75ch}
+h2,summary{margin:0 0 12px;font-size:17px;font-weight:600}
+nav{border-bottom:1px solid var(--rule)}
+.scene{display:grid;grid-template-columns:auto 1fr auto;gap:12px;width:100%;align-items:baseline;padding:18px 6px;border-top:1px solid var(--rule)}
+.scene strong{font-size:16px;font-weight:600;line-height:1.3;display:block;letter-spacing:-.015em}
+.scene .number,time{color:#a6a1b7;font-size:13px}
+.scene[aria-pressed=true] .number,.scene[aria-pressed=true] strong{color:var(--lavender)}
+.scene[aria-pressed=true] .number{box-shadow:inset 0 -2px var(--lavender);padding-bottom:3px}
+.scene small{display:block;color:var(--green);margin-top:6px;font-size:13px}
+.scene:not(:first-child) small{color:var(--coral)}
+.hint{font-size:14px;color:var(--muted);padding:18px 0}
+details{margin-top:22px;border-block:1px solid var(--rule)}
+summary{margin:0;padding:13px 0;cursor:pointer;font-size:15px;color:#ebe3fa}
+summary::marker{color:var(--lavender)}
+table{border-collapse:collapse;width:100%;font-size:14px;margin-bottom:10px}
+th,td{padding:9px 10px 9px 0;text-align:left;border-top:1px solid var(--rule);font-weight:400;overflow-wrap:anywhere}
+th{color:var(--muted)}
+.stamp{color:var(--lavender);text-decoration:underline;text-underline-offset:3px;white-space:nowrap}
+tr:last-child td{border-bottom:none}
+td:last-child{color:var(--green)}
+tr.fault td:last-child{color:var(--coral)}
+.credit{font-size:13px;color:#aaa4b9;padding:24px 0 30px;flex-wrap:wrap}
+.credit strong{font-weight:600;color:#ded9e8}
+#message{color:var(--coral)}
+@media(max-width:1030px){
+ .layout{grid-template-columns:100%}
+ video{max-height:62vh}
+ nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:15px}
+ .scene{gap:8px;align-content:start}
+ .scene time{display:none}
+ .scene{grid-template-columns:auto 1fr}
+ .hint{padding-bottom:0}
+ .credit{padding-top:20px}
+}
+@media(max-width:670px){
+ main{width:94%}
+ header{gap:5px}
+ .brand{font-size:19px;gap:6px}
+ .brand span{font-size:14px}
+ .brand span:before{margin-right:6px}
+ .brand svg{width:25px;height:25px}
+ .languages button{padding:10px 9px;font-size:13px}
+ .toolbar{padding:0 4px;gap:5px;height:48px}
+ .toolbar button{min-width:34px}
+ #play span{display:none}
+ .readout{font-size:12px;gap:4px}
+ h1{font-size:23px}
+ .actions{margin-top:16px}
+ p{font-size:15px}
+ nav{display:block}
+ .scene{grid-template-columns:auto 1fr auto;padding:13px 4px;gap:12px}
+ .scene time{display:inline}
+ .scene small{margin-top:3px}
+ table, .stamp{font-size:12px}
+ th,td{padding:8px 5px 8px 0}
+ .credit{gap:4px}
+}
+@media(max-width:385px){.brand span{display:none}}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <div class="brand">
+    <svg viewBox="0 0 36 36" fill="none" aria-hidden="true">
+      <rect x="1" y="1" width="34" height="34" rx="10" fill="#cdb9ff"/>
+      <path d="M11 10.5v15l12.5-7.5Z" fill="#25193b"/>
+      <path d="M24 11q7 7 0 14" stroke="#25193b" stroke-width="2.3" stroke-linecap="round"/>
+    </svg>Playcast <span>Rental Lab</span>
+  </div>
+  <div role="group" id="languages" class="languages" aria-label="Recording language">
+    <button lang="en" data-code="en" aria-pressed="true">English</button>
+    <button lang="es" data-code="es" aria-pressed="false">Español</button>
+  </div>
+</header>
+<div class="layout">
+  <figure>
+    <div class="stage" id="stage">
+      <video id="video" playsinline muted preload="metadata" tabindex="0" aria-label="Playcast"></video>
+      <div class="toolbar">
+        <button id="play"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path id="playIcon" d="M2 1L15 8L2 15Z"/></svg><span>Play</span></button>
+        <input id="seek" type="range" value="0" min="0" max="1" step=".05" aria-label="Seek">
+        <div class="readout"><span id="elapsed">00:00</span> / <span id="total">00:00</span></div>
+        <button id="fullscreen" aria-label="Full screen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 9V4h5m6 0h5v5M4 15v5h5m6 0h5v-5"/></svg></button>
+      </div>
+    </div>
+    <figcaption>
+      <p id="message" role="alert" hidden></p>
+      <div class="actions">
+        <h1 aria-live="polite" id="title"></h1>
+        <button id="finding">
+          <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 20V4M6 5c5-4 9 3 14-1v10c-5 4-9-3-14 1"/></svg>
+          <span>Jump to result</span>
+        </button>
+      </div>
+      <p id="explain"></p>
+    </figcaption>
+    <details id="checks"><summary></summary><table><thead><tr><th></th><th></th><th></th><th></th></tr></thead><tbody></tbody></table></details>
+  </figure>
+  <aside>
+    <h2 id="sceneHeading">Recordings</h2>
+    <nav aria-labelledby="sceneHeading">
+      <button class="scene"><span class="number">01</span><span><strong></strong><small></small></span><time></time></button>
+      <button class="scene"><span class="number">02</span><span><strong></strong><small></small></span><time></time></button>
+      <button class="scene"><span class="number">03</span><span><strong></strong><small></small></span><time></time></button>
+    </nav>
+    <p class="hint" id="hint"></p>
+  </aside>
+</div>
+<footer class="credit"><span lang="en"><strong>Playcast</strong> by Arturo Martinez (@zhaxoph) — https://github.com/zhaxoph/playcast</span><span id="note"></span></footer>
+<noscript>Open this file in Chrome or Edge with JavaScript enabled. Abrí este archivo en Chrome o Edge con JavaScript habilitado.</noscript>
+</main>
+<script type="application/json" id="data"><!--EMBED_PLAYCAST--></script>
+<script>
+'use strict';
+const $ = selector => document.querySelector(selector);
+const model = JSON.parse($('#data').textContent);
+$('#data').remove();
+const copy = {
+  en: {
+    language:'Recording language', play:'Play', pause:'Pause', replay:'Replay', result:'Jump to result',
+    seek:'Seek in the recording', expand:'Full screen', shrink:'Exit full screen', heading:'Recordings',
+    hint:'Switch the language of the Playcast annotations at any time. Rental desk stays in English.',
+    note:'Synthetic rentals · No payments', checks:'Checks', passed:'Control passed', fault:'Injected defect detected',
+    columns:['Time','Check','Expected','Observed'], jump:'Jump to', error:'Open this file in Chrome or Edge to play the WebM recordings.',
+    descriptions:[
+      'Two cameras for three days cost $120. The 10% discount brings the total to $108. Retrying the confirmation delivers just one receipt.',
+      'This copy of the service starts the discount on day four. A three-day rental costs $120 instead of $108.',
+      'Both attempts return HTTP 200 with the same key. The inbox reveals two receipts for one quote.'
+    ]
+  },
+  es: {
+    language:'Idioma de la grabación', play:'Reproducir', pause:'Pausar', replay:'Repetir', result:'Ir al resultado',
+    seek:'Posición de la grabación', expand:'Pantalla completa', shrink:'Salir de pantalla completa', heading:'Grabaciones',
+    hint:'Podés cambiar el idioma de las anotaciones de Playcast en cualquier momento. Rental desk sigue en inglés.',
+    note:'Alquileres ficticios · Sin pagos', checks:'Verificaciones', passed:'Control correcto', fault:'Fallo inducido detectado',
+    columns:['Tiempo','Verificación','Esperado','Observado'], jump:'Ir a', error:'Abrí este archivo en Chrome o Edge para ver los videos WebM.',
+    descriptions:[
+      'Alquilar dos cámaras por tres días cuesta USD 120. Con el 10 % de descuento, el total queda en USD 108. Al reintentar la confirmación llega un solo recibo.',
+      'Esta copia del servicio aplica el descuento recién desde el cuarto día. El alquiler de tres días cuesta USD 120 en vez de USD 108.',
+      'Ambos intentos devuelven HTTP 200 con la misma clave. En la bandeja aparecen dos recibos para una sola cotización.'
+    ]
+  }
+};
+const video=$('#video'), seek=$('#seek'), stage=$('#stage');
+const items=[...document.querySelectorAll('.scene')], languages=[...document.querySelectorAll('[data-code]')];
+const pad=n=>String(n).padStart(2,'0');
+const clock=s=>pad(Math.floor(s/60))+':'+pad(Math.floor(s)%60);
+let lang='en', selected=0, target=0, atResult=false, pendingSeek=false;
+const active=()=>model[lang][selected];
+const duration=()=>Number.isFinite(video.duration) ? video.duration : active().durationMs/1000;
+const label=(el,text)=>{el.setAttribute('aria-label',text);el.title=text};
+function position(){
+  const d=duration(), at=pendingSeek?target:video.currentTime;
+  seek.max=d;seek.value=Math.min(d,at);
+  $('#elapsed').textContent=clock(at);
+  $('#total').textContent=clock(d);
+  seek.setAttribute('aria-valuetext',clock(at)+' / '+clock(d));
+  items[selected].querySelector('time').textContent=clock(d);
+}
+function controls(){
+  const t=copy[lang];
+  const text=video.paused ? (video.ended ? t.replay : t.play) : t.pause;
+  $('#play span').textContent=text;label($('#play'),text);
+  $('#playIcon').setAttribute('d',video.paused?'M2 1L15 8L2 15Z':'M3 1H7V15H3ZM9 1H13V15H9Z');
+  label($('#fullscreen'), document.fullscreenElement?t.shrink:t.expand);
+  position();
+}
+function jump(seconds){
+  target=Math.max(0,seconds);
+  if(video.readyState===0){pendingSeek=true;return}
+  pendingSeek=false;
+  video.currentTime=Math.min(target,Math.max(0,duration()-0.08));
+  position();
+}
+function play(){
+  atResult=false;
+  video.play().catch(e=>{if(e.name!=='AbortError')controls()});
+}
+function toggle(){
+  if(!video.paused){video.pause();return}
+  if(video.ended)jump(0);
+  play();
+}
+function findingTime(){
+  const current=active();
+  const result=current.checks[current.checks.length-1];
+  return Math.max(result.atMs/1000+1.1,duration()-1.35);
+}
+function render(){
+  const t=copy[lang], current=active();
+  document.documentElement.lang=lang;
+  $('#languages').setAttribute('aria-label',t.language);
+  $('#sceneHeading').textContent=t.heading;
+  $('#hint').textContent=t.hint;
+  $('#note').textContent=t.note;
+  $('#title').textContent=current.title;
+  $('#finding span').textContent=t.result;
+  $('#explain').textContent=t.descriptions[selected];
+  $('#message').hidden=true;
+  $('#message').textContent=t.error;
+  label(seek,t.seek);
+  video.setAttribute('aria-label',current.title);
+  languages.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.code===lang)));
+  items.forEach((b,i)=>{
+    const chapter=model[lang][i];
+    b.setAttribute('aria-pressed',String(i===selected));
+    b.querySelector('strong').textContent=chapter.title;
+    b.querySelector('small').textContent=i===0?'✓ '+t.passed:'× '+t.fault;
+    b.querySelector('time').textContent=clock(chapter.durationMs/1000);
+  });
+  $('#checks summary').textContent=t.checks+' · '+current.checks.length;
+  document.querySelectorAll('th').forEach((th,i)=>th.textContent=t.columns[i]);
+  const body=$('#checks tbody');
+  body.replaceChildren();
+  for(const check of current.checks){
+    const row=body.insertRow();
+    if(!check.ok)row.className='fault';
+    const stamp=document.createElement('button');
+    stamp.className='stamp';
+    stamp.textContent=clock(check.atMs/1000);
+    label(stamp,t.jump+' '+check.field+' · '+stamp.textContent);
+    stamp.onclick=()=>{
+      jump(check.atMs/1000-.25);play();
+      stage.scrollIntoView({block:'nearest'});
+    };
+    row.insertCell().append(stamp);
+    row.insertCell().textContent=check.field;
+    row.insertCell().textContent=check.expected;
+    row.insertCell().textContent=(check.ok?'✓ ':'× ')+check.observed;
+  }
+}
+function load(start, resume){
+  video.pause();
+  target=start;
+  pendingSeek=start>0;
+  video.poster=active().poster;
+  video.src=active().video;
+  render();controls();
+  if(resume)play();
+}
+languages.forEach(b=>b.onclick=()=>{
+  if(lang===b.dataset.code)return;
+  const seconds=pendingSeek?target:video.currentTime, resume=!video.paused;
+  lang=b.dataset.code;
+  load(seconds,resume);
+});
+function choose(i){selected=i;atResult=false;load(0,true)}
+items.forEach((item,i)=>item.onclick=()=>{
+  choose(i);
+  stage.scrollIntoView({block:'nearest'});
+});
+video.onloadedmetadata=()=>{
+  if(atResult)jump(findingTime());
+  else if(pendingSeek)jump(target);
+  position();
+};
+video.ontimeupdate=position;
+video.onpause=video.onplay=controls;
+video.onended=()=>{if(selected<items.length-1) choose(selected+1); else controls()};
+video.onerror=()=>{$('#message').hidden=false};
+video.onclick=$('#play').onclick=toggle;
+video.onkeydown=e=>{
+  if([' ','Enter'].includes(e.key)){e.preventDefault();toggle()}
+  if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();atResult=false;jump(video.currentTime+(e.key==='ArrowRight'?5:-5))}
+};
+seek.oninput=()=>{atResult=false;jump(Number(seek.value))};
+$('#finding').onclick=()=>{video.pause();atResult=true;jump(findingTime())};
+$('#fullscreen').onclick=async()=>{
+  if(document.fullscreenElement)await document.exitFullscreen();
+  else if(stage.requestFullscreen)await stage.requestFullscreen();
+  else video.webkitEnterFullscreen?.();
+};
+document.onfullscreenchange=controls;
+load(0,false);
+</script>
+</body>
+</html>

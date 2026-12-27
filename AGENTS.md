@@ -9,4 +9,6 @@ Use [the intent](docs/aidlc/intent.md), [acceptance criteria](docs/aidlc/spec.md
 
 Run `npm run smoke`, `npm run prove`, `npm run test:contracts` and `npm run check:scope`. For a full review, run `npm test` after setup. Stage new source files before checking their links. Use GitHub Actions for k6.
 
+For changes to the automatic recorder, run `node scripts/check-recordings.mjs` after a full default test run. For gallery changes, run `npm run evidence:both` and inspect both languages and the timeline in `test-results/evidence/`. Share only reviewed synthetic samples. Keep the Playcast archive and its license in sync with the lockfile.
+
 Update the [review](REVIEW.md) with the evidence and what remains unknown. A maintainer decides whether to change a budget or publish the preview. Never weaken a test to obtain a passing run.

@@ -24,6 +24,18 @@ The smaller run recorded a higher confirmation p95. With only 40 confirmation sa
 | AC5 | [Port restrictions](perf/contract.js) and [browser preview](tests/preview.ui.spec.ts). | The preview loaded five static files, made no API calls and cleared the inbox on reload. |
 | AC6 | The [workflow](.github/workflows/test.yml) runs the offline proof before any npm installation in its job. | CI uploaded the Playwright report and both k6 reports. The optional Pages job was skipped. |
 
+## Recording the browser evidence
+
+The normal `npm test` run uses a [Playwright fixture](tests/fixtures.ts). In a local run all 28 tests passed and the HTML report contained nine Playcast videos. The [CI check](scripts/check-recordings.mjs) verifies the attachments separately from the optional gallery. Failed browser tests keep the trace for debugging.
+
+The original performance measurements above apply only to the linked revision. The Playcast recording runs a separate, sequential browser retry. It uses the same two controlled mutations as the concurrent HTTP proof.
+
+| Criterion | How to check | Local result |
+| --- | --- | --- |
+| AC7 | Run `npm run evidence:both` after setup and open `test-results/evidence/Playcast-EN-ES.html`. Switch languages and inspect the timestamps. | All 15 checks agreed across both languages in the local run. The control produced one $108 receipt. The injected faults produced a $0 discount, a $120 total and two receipts respectively. |
+
+The [recording job](.github/workflows/test.yml) saves a separate `playcast-evidence` artifact for each tested revision. Shared screenshots and video contain only fictional data. Timings in the video include pauses for reading annotations and cannot be used to estimate latency.
+
 ## Reviewing a later change
 
 1. Record the commit, Actions link and profile. Compare the request count, verified receipts and samples per step in the k6 artifact with [the criteria](docs/aidlc/spec.md).

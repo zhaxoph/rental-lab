@@ -172,3 +172,4 @@ performance-results/
 *.zip
 *.bundle
 playwright/.auth/
+!vendor/zhaxoph-playcast-2.2.0.tgz
