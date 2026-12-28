@@ -79,7 +79,7 @@ footer{border-top:1px solid #91a39b;padding-top:22px}
 <h1>${t.heading}</h1>
 <p>${t.intro}</p>
 <nav aria-label="${t.report}">
-<a class="movie" href="${escape(movie)}">▶ ${t.watch} · MP4</a>
+<a class="movie" href="${escape(movie)}">▶ ${t.watch} · ${movie.endsWith('.webm') ? 'WebM' : 'MP4'}</a>
 <a href="#control">${t.control.tab}</a><a href="#discount">${t.discount.tab}</a><a href="#duplicate">${t.duplicate.tab}</a><a href="summary.json">${t.data} · JSON</a>
 </nav>
 <p>${t.guide}</p>

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { lstat, mkdir, mkdtemp, open, readFile, rename, rm, unlink, writeFile } from 'node:fs/promises';
-import { join } from 'node:path';
+import { basename, join } from 'node:path';
 import { grabar } from '@zhaxoph/playcast';
 import { cases, scenes } from './scenarios.mjs';
 import { copy, getLanguage } from './language.mjs';
@@ -11,7 +11,6 @@ const t = copy[language];
 const root = 'test-results/evidence';
 const output = join(root, language);
 const other = language === 'en' ? 'es' : 'en';
-const movie = '00-recorrido-completo.mp4';
 
 async function verifyMedia(dir, name, magic, offset = 0) {
   const handle = await open(join(dir, name));
@@ -64,7 +63,12 @@ async function generate(dir) {
     });
   }
   assert.equal(recorrido?.tramos, cases.length, recorrido?.error ?? t.joinError);
-  await verifyMedia(dir, movie, '66747970', 4);
+  const movie = basename(recorrido.ruta);
+  const mp4 = Boolean(process.env.PLAYCAST_FFMPEG_PATH);
+  assert.equal(movie, mp4 ? '00-recorrido-completo.mp4' : '00-recorrido-completo.webm');
+  assert.equal(recorrido.ruta, join(dir, movie));
+  if (mp4) await verifyMedia(dir, movie, '66747970', 4);
+  else await verifyMedia(dir, movie, '1a45dfa3');
   const summary = { language, generatedAt: new Date().toISOString(), movie, chapters };
   // Keep relative paths so the whole report can be opened from an unpacked ZIP.
   await unlink(join(dir, 'resumen.json'));
@@ -86,6 +90,7 @@ async function existingSummary(dir) {
 
 // Version 2.0 wrote a flat report with mixed captions. Never classify that as English or Spanish.
 async function retireLegacyReport() {
+  const movie = '00-recorrido-completo.mp4';
   const flat = await existingSummary(root);
   if (!flat || flat.language || flat.movie !== movie || flat.chapters?.length !== cases.length) return;
   if (!cases.every(({ id, scenario }, i) => {

@@ -21,6 +21,14 @@ function pack(language) {
   assert.equal(report.language, language, 'Expected matching summary.language in ' + folder);
   assert.equal(report.chapters.length, ids.length);
   const html = readFileSync(join(folder, 'index.html'), 'utf8');
+  assert.match(report.movie, /^00-recorrido-completo\.(webm|mp4)$/);
+  const webm = report.movie.endsWith('.webm');
+  const movie = readFileSync(join(folder, report.movie));
+  assert.ok(movie.length > 1500);
+  assert.equal(webm ? movie.subarray(0, 4).toString('hex') : movie.subarray(4, 8).toString('ascii'),
+    webm ? '1a45dfa3' : 'ftyp', 'Wrong walkthrough container in ' + folder);
+  assert.ok(html.includes(`href="${report.movie}"`) && html.includes(`· ${webm ? 'WebM' : 'MP4'}</a>`),
+    'The gallery must link to the recorded walkthrough and label its format');
   const other = language === 'en' ? 'es' : 'en';
   assert.ok(html.includes(`<html lang="${language}">`) && html.includes(copy[language].report));
   assert.ok(html.includes(`href="../${other}/index.html"`));

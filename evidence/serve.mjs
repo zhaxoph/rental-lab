@@ -6,7 +6,7 @@ const dir = new URL('../test-results/evidence/', import.meta.url);
 const language = getLanguage(null);
 const latest = 'index.html';
 const entry = language ? language + '/index.html' : latest;
-const allowed = /^(?:Playcast-EN-ES\.html|index\.html|(?:en|es)\/(?:index\.html|summary\.json|00-recorrido-completo\.mp4|(?:01-confirmacion|02-descuento|03-duplicado)\.(?:png|webm)))$/;
+const allowed = /^(?:Playcast-EN-ES\.html|index\.html|(?:en|es)\/(?:index\.html|summary\.json|00-recorrido-completo\.(?:webm|mp4)|(?:01-confirmacion|02-descuento|03-duplicado)\.(?:png|webm)))$/;
 const types = { html: 'text/html', png: 'image/png', webm: 'video/webm', mp4: 'video/mp4', json: 'application/json' };
 
 async function fileFor(name) {

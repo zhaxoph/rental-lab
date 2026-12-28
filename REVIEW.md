@@ -46,6 +46,10 @@ The local 3.0.0 verification passed all 28 tests. The reporter produced nine ann
 
 The GitHub Actions and k6 measurements above describe their linked revision only. Validate the new report artifact in CI before making claims about this revision in Codespaces or on a hosted runner.
 
+## Verifying the WebM walkthrough
+
+The [gallery check](evidence/check.mjs) inspects the combined video header and the format shown in each language. Run `npm run evidence:both` with `PLAYCAST_FFMPEG_PATH` unset to verify the default WebM path. Open each language report, follow the walkthrough link and seek to the duplicate receipt in the final scene. A separately supplied encoder is only needed to repeat this check with MP4. The historical Actions and k6 results do not verify this change.
+
 ## Reviewing a later change
 
 1. Record the commit, Actions link and profile. Compare the request count, verified receipts and samples per step in the k6 artifact with [the criteria](docs/aidlc/spec.md).
