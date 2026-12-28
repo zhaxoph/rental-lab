@@ -69,16 +69,20 @@ form.addEventListener('submit', event => {
   const equipment = byId('equipment').value;
   const quantity = byId('quantity').valueAsNumber;
   const days = byId('days').valueAsNumber;
+  console.info(`Requesting a quote. Quantity ${quantity}. Rental days ${days}.`);
   run(() => createQuote({ equipment, quantity, days }), result => {
     displayQuote(result);
+    console.info(`Quote saved. Discount ${byId('discount').textContent}. Total ${byId('total').textContent}.`);
     displayMessages([]);
     return 'Quote ready. Review the total before confirming.';
   });
 });
 
 confirmButton.addEventListener('click', () => {
+  const retry = quote?.status === 'confirmed';
   run(() => confirm(quote.id, 'desk-' + quote.id), result => {
     displayQuote(result);
+    console.info(retry ? 'Confirmation retry accepted.' : 'Confirmation accepted.');
     return 'Rental confirmed. The local inbox may take a moment to update.';
   });
 });
@@ -86,6 +90,7 @@ confirmButton.addEventListener('click', () => {
 inboxButton.addEventListener('click', () => {
   run(() => getInbox(quote.id), ({ messages }) => {
     displayMessages(messages);
+    console.info(`Inbox refreshed. Found ${messages.length} ${messages.length === 1 ? 'receipt' : 'receipts'} for this quote.`);
     return messages.length ? 'Inbox updated.' : 'No messages for this quote yet.';
   });
 });

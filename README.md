@@ -10,11 +10,21 @@ Both confirmation requests can return HTTP 200 even if an extra receipt goes out
 
 ## Watch your own test run
 
-In a Codespace, run `npm test` followed by `npm run report`. Open the link for port 4175. For a local checkout, [install the dependencies first](#run-the-28-playwright-tests). The Playcast 3 reporter writes **`playcast-report/index.html`** every time Playwright runs with the project configuration. You can also open the HTML directly in Chrome without starting a server.
+In a Codespace, run `npm test` followed by `npm run report`. Open the link for port 4175. For a local checkout, [install the dependencies first](#run-the-28-playwright-tests). The Playcast 3.1 reporter writes **`playcast-report/index.html`** every time Playwright runs with the project configuration. You can also open the HTML directly in Chrome without starting a server.
 
-Open a browser test and select a command to seek the recording. Under **Network**, check the request and response for that quote. The 19 API tests run without a browser and include their recorded HTTP exchanges. The nine browser tests record annotated videos by default. [The Playwright config](playwright.config.ts) registers `@zhaxoph/playcast/reporter`. The [shared fixture](tests/fixtures.ts) runs the recorder and [explicit checks](tests/desk-value.ts) put prices and receipt counts on screen.
+Open the C3 browser test and select the discount check to seek the recording. Three views in the same report show how the price reached the customer.
 
-The lab uses fictional records. Its configuration deliberately embeds source, JSON bodies and failure traces in a portable file. Review recordings, screenshots and traces before sharing. A trace can include headers, cookies and page snapshots. Keep the report private in Codespaces. `npm run report:playwright` still serves the standard Playwright report.
+| View | What to inspect in C3 |
+| --- | --- |
+| DOM | Find the `discount` element in a snapshot after the quote is saved. It displays $12.00. |
+| Console | Find the message `Quote saved. Discount $12.00. Total $108.00.` emitted by the [rental desk](public/app.js). |
+| Network | Open `POST /api/quotes` and compare the response fields `discountCents` and `totalCents` with the displayed amounts. |
+
+The [Playwright config](playwright.config.ts) records traces and enables DOM and console inspection for this synthetic lab. The 19 API tests include HTTP evidence and run without a browser. The nine browser tests use Playwright video and [ordinary assertions](tests/desk-value.ts). Playcast adds captions after the run. **Guided** places labels next to the recorded controls and holds each step for at least 1.2 seconds at 1×. Use its download button for an annotated video. **Guided · DOM** reconstructs each available action from its trace snapshot after the run and measures the control in that image. It adds no waits to the tests. **Original** plays the unmodified WebM. Verify values in the recorded DOM, console and HTTP response.
+
+The lab uses fictional records. By default it includes source files, JSON bodies and the original trace ZIP on failure. A trace can contain headers, cookies and page snapshots. Keep the report private in Codespaces. `npm run report:playwright` still serves the standard Playwright report.
+
+For a smaller synthetic demo, run `PLAYCAST_SHARE_DEMO=1 npm run demo:failure` in Codespaces. The resulting Playcast HTML omits the full source files and raw trace ZIP. Playwright still writes its local trace. Review the remaining video, screenshots, DOM text, console, HTTP data, error details and example code snippets before sharing. Run the standard checks with this variable unset.
 
 | Setting | Choices | Default |
 | --- | --- | --- |
@@ -27,15 +37,18 @@ In Codespaces, run `PLAYCAST_LANG=es npm run test:ui` for Spanish. In PowerShell
 
 ## Debug a real failing test
 
+[Watch C3 in 16 seconds](https://raw.githubusercontent.com/zhaxoph/rental-lab/main/docs/evidence/c3-discount.mp4) · Guided replay exported with [Playcast 3.1.2](https://github.com/zhaxoph/playcast) by Arturo Martinez. The captions and highlights come from the trace after the test finishes.
+
 Run `npm run demo:failure` after setup. **Expect one failed test and exit code 1.** The [demo](scripts/demo-failure.mjs) runs only C3 from the [same UI suite](tests/desk.ui.spec.ts). It changes the discount boundary in a disposable copy of the pricing service. The original source, expected CSV amounts and normal report stay intact.
 
-Open `playcast-report/failure.html` directly or run `npm run report -- failure`. Select the failed check. Follow the evidence in order.
+Open `playcast-report/failure.html` directly or run `npm run report -- failure`. In **Guided · DOM**, start playback from **Read the quote ID** to see the amber check turn red. Select **Discount** to jump straight to the mismatch. Follow the evidence in order.
 
 1. C3 rents two cameras for three days. The test expects a $12.00 discount on $120.00. The browser displays $0.00.
-2. Inspect `POST /api/quotes`. HTTP 201 confirms creation, but `discountCents` is 0 and `totalCents` is 12000. The browser shows exactly what the service returned.
-3. Look at the attached diagnostic. The [known mutation](smoke/faults.mjs) changed `days >= 3` to `days > 3` in the temporary service. Only this exercise supplies the before and after lines.
-4. Save the trace from the report and open it locally with `npx playwright show-trace <path-to-trace.zip>` to inspect DOM snapshots and requests. The dedicated failure files also remain under `test-results/playwright-failure/`.
-5. Run `npx playwright test desk.ui.spec.ts --project=ui --grep C3` to check the original pricing service. The expected total is $108.00. Run `npm test` again to restore the full 28-test dashboard.
+2. Check the `discount` and `total` nodes under **DOM**. In **Console**, find `Quote saved. Discount $0.00. Total $120.00.`
+3. Inspect `POST /api/quotes` in **Network**. HTTP 201 confirms creation, but `discountCents` is 0 and `totalCents` is 12000. The browser shows exactly what the service returned.
+4. Look at the attached diagnostic. The [known mutation](smoke/faults.mjs) changed `days >= 3` to `days > 3` in the temporary service. Only this exercise supplies the before and after lines.
+5. To compare the dashboard with the original trace, open the ZIP locally with `npx playwright show-trace <path-to-trace.zip>`. The dedicated failure files remain under `test-results/playwright-failure/`.
+6. Run `npx playwright test desk.ui.spec.ts --project=ui --grep C3` to check the original pricing service. The expected total is $108.00. Run `npm test` again to restore the full 28-test dashboard.
 
 To step through the broken case in the Playwright Inspector, use `npm run demo:failure -- --debug` on a desktop with a graphical display. The failure command sets its switch only for the child process. A direct Playwright rerun uses the original service.
 
@@ -68,7 +81,7 @@ Each run starts fresh local services for the three [browser scenarios](evidence/
 
 Playwright supplies the recording tools. By default, Playcast joins the three scenes into `00-recorrido-completo.webm` without re-encoding them or installing a separate FFmpeg package. The MP4 samples above are prerecorded. To generate an MP4 yourself, set `PLAYCAST_FFMPEG_PATH` to the absolute path of a trusted FFmpeg executable with H.264 encoding support before running `npm run evidence`. The gallery links to the format stored in `summary.json`.
 
-The [pinned Playcast distribution](vendor/zhaxoph-playcast-3.0.0.tgz) installs with `npm ci`. You do not need a token or an account with a package registry. The [Playcast Attribution License](vendor/PLAYCAST-LICENSE) applies to that package. Credit for these recordings goes to [Arturo Martinez (@zhaxoph)](https://github.com/zhaxoph).
+The [pinned Playcast distribution](vendor/zhaxoph-playcast-3.1.2.tgz) installs with `npm ci`. You do not need a token or an account with a package registry. The [Playcast Attribution License](vendor/PLAYCAST-LICENSE) applies to that package. Credit for these recordings goes to [Arturo Martinez (@zhaxoph)](https://github.com/zhaxoph).
 
 ## See the HTTP tests catch two bugs
 
@@ -138,7 +151,7 @@ I started with a [release question](docs/aidlc/intent.md), wrote [acceptance cri
 
 ## What the results establish
 
-Each Playwright test uses an isolated server on a free loopback port. The [desk fixture](tests/fixtures.ts) gives each scenario a fresh service. Playwright assertions wait for the UI. Brief pauses keep annotations readable in the recording. Failed tests are not automatically rerun. The [mailbox](app/rentals.mjs) appends each delivery and waits for queued work before reporting its contents. Storing only the latest receipt would conceal a second delivery.
+Each Playwright test uses an isolated server on a free loopback port. The [desk fixture](tests/fixtures.ts) gives each scenario a fresh service. Playwright assertions wait for the UI. Only the guided player adds time for reading captions. Failed tests are not automatically rerun. The [mailbox](app/rentals.mjs) appends each delivery and waits for queued work before reporting its contents. Storing only the latest receipt would conceal a second delivery.
 
 The role header simulates a product permission. State lives in one process and disappears on restart. These tests cover overlapping requests within that process. Production authentication, delivery through a real email provider and recovery after a crash are outside this exercise.
 

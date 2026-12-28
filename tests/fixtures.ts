@@ -1,6 +1,6 @@
 import { once } from 'node:events';
 import { readFile } from 'node:fs/promises';
-import { test as base } from '@zhaxoph/playcast/test';
+import { test as base } from '@playwright/test';
 import { createServer } from '../app/server.mjs';
 import { withDesk } from '../evidence/desk.mjs';
 import { instrument } from '../smoke/faults.mjs';
@@ -47,4 +47,4 @@ export const test = base.extend({
   },
 });
 
-export { expect } from '@zhaxoph/playcast/test';
+export { expect } from '@playwright/test';

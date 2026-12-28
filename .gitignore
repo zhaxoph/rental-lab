@@ -175,3 +175,4 @@ performance-results/
 *.bundle
 playwright/.auth/
 !vendor/zhaxoph-playcast-3.0.0.tgz
+!vendor/zhaxoph-playcast-3.1.2.tgz
