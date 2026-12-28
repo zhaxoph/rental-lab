@@ -158,6 +158,8 @@ vite.config.ts.timestamp-*
 
 # Rental Lab
 playwright-report/
+playwright-report-failure/
+playcast-report/
 test-results/
 blob-report/
 .env*
@@ -172,4 +174,4 @@ performance-results/
 *.zip
 *.bundle
 playwright/.auth/
-!vendor/zhaxoph-playcast-2.2.0.tgz
+!vendor/zhaxoph-playcast-3.0.0.tgz

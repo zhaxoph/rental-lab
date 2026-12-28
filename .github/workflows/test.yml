@@ -59,6 +59,22 @@ jobs:
       - run: npm test
       - name: Verify one Playcast video per UI test
         run: node scripts/check-recordings.mjs
+      - name: Verify the portable Playcast report
+        run: node scripts/check-report.mjs
+      - name: Save the Playcast report even when Playwright fails
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: playcast-report
+          path: playcast-report/index.html
+          if-no-files-found: error
+          retention-days: 7
+      - name: Verify the isolated C3 pricing failure and its report
+        run: |
+          status=0
+          npm run demo:failure || status=$?
+          test "$status" -eq 1
+          node scripts/check-report.mjs failure
       - name: Verify the same three recorded scenarios in English and Spanish
         if: ${{ !cancelled() }}
         run: npm run evidence:both

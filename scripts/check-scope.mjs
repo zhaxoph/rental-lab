@@ -3,7 +3,7 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { dirname, join, normalize, sep } from 'node:path';
 import assert from 'node:assert/strict';
 
-const generated = new Set(['node_modules', 'playwright-report', 'blob-report', 'test-results', 'performance-results', 'dist']);
+const generated = new Set(['node_modules', 'playwright-report', 'playwright-report-failure', 'playcast-report', 'blob-report', 'test-results', 'performance-results', 'dist']);
 function sourceFiles(dir = '.') {
   return readdirSync(dir, { withFileTypes: true }).flatMap(entry => {
     if (generated.has(entry.name)) return [];

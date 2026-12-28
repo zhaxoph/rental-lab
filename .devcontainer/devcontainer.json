@@ -1,10 +1,11 @@
 {
   "name": "Rental Lab",
   "build": { "dockerfile": "Dockerfile" },
-  "forwardPorts": [4173, 4174],
+  "forwardPorts": [4173, 4174, 4175],
   "portsAttributes": {
     "4173": { "label": "Field Kit", "onAutoForward": "notify" },
-    "4174": { "label": "Playcast evidence", "onAutoForward": "openPreview" }
+    "4174": { "label": "Playcast evidence", "onAutoForward": "openPreview" },
+    "4175": { "label": "Playcast test report", "onAutoForward": "openPreview" }
   },
   "postCreateCommand": "npm ci && npx playwright install --with-deps chromium && k6 version",
   "remoteUser": "node"

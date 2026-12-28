@@ -10,9 +10,11 @@ Both confirmation requests can return HTTP 200 even if an extra receipt goes out
 
 ## Watch your own test run
 
-In a Codespace, run `npm test` followed by `npm run report`. For a local checkout, [install the dependencies first](#run-the-28-playwright-tests). Open any of the nine **ui** results and expand **Videos**. Each test records its own browser actions and result. The 19 API tests run without a browser. Failed browser tests also keep a trace and a screenshot.
+In a Codespace, run `npm test` followed by `npm run report`. Open the link for port 4175. For a local checkout, [install the dependencies first](#run-the-28-playwright-tests). The Playcast 3 reporter writes **`playcast-report/index.html`** every time Playwright runs with the project configuration. You can also open the HTML directly in Chrome without starting a server.
 
-[The Playwright config](playwright.config.ts) selects `playcast: { language, mode }`. The [shared fixture](tests/fixtures.ts) starts and stops the recorder. [Explicit checks](tests/desk-value.ts) add the prices and inbox count to the video. No extra replay is needed for these tests.
+Open a browser test and select a command to seek the recording. Under **Network**, check the request and response for that quote. The 19 API tests run without a browser and include their recorded HTTP exchanges. The nine browser tests record annotated videos by default. [The Playwright config](playwright.config.ts) registers `@zhaxoph/playcast/reporter`. The [shared fixture](tests/fixtures.ts) runs the recorder and [explicit checks](tests/desk-value.ts) put prices and receipt counts on screen.
+
+The lab uses fictional records. Its configuration deliberately embeds source, JSON bodies and failure traces in a portable file. Review recordings, screenshots and traces before sharing. A trace can include headers, cookies and page snapshots. Keep the report private in Codespaces. `npm run report:playwright` still serves the standard Playwright report.
 
 | Setting | Choices | Default |
 | --- | --- | --- |
@@ -22,6 +24,20 @@ In a Codespace, run `npm test` followed by `npm run report`. For a local checkou
 In Codespaces, run `PLAYCAST_LANG=es npm run test:ui` for Spanish. In PowerShell, set `$env:PLAYCAST_LANG = 'es'` and run `npm run test:ui`. Run `npm run report` to view the latest results.
 
 **En español** · Cada prueba de interfaz genera su propio video. Para conservar solo los fallos, elegí `retain-on-failure`. El idioma cambia las anotaciones y el resultado. La interfaz de Rental Desk sigue en inglés.
+
+## Debug a real failing test
+
+Run `npm run demo:failure` after setup. **Expect one failed test and exit code 1.** The [demo](scripts/demo-failure.mjs) runs only C3 from the [same UI suite](tests/desk.ui.spec.ts). It changes the discount boundary in a disposable copy of the pricing service. The original source, expected CSV amounts and normal report stay intact.
+
+Open `playcast-report/failure.html` directly or run `npm run report -- failure`. Select the failed check. Follow the evidence in order.
+
+1. C3 rents two cameras for three days. The test expects a $12.00 discount on $120.00. The browser displays $0.00.
+2. Inspect `POST /api/quotes`. HTTP 201 confirms creation, but `discountCents` is 0 and `totalCents` is 12000. The browser shows exactly what the service returned.
+3. Look at the attached diagnostic. The [known mutation](smoke/faults.mjs) changed `days >= 3` to `days > 3` in the temporary service. Only this exercise supplies the before and after lines.
+4. Save the trace from the report and open it locally with `npx playwright show-trace <path-to-trace.zip>` to inspect DOM snapshots and requests. The dedicated failure files also remain under `test-results/playwright-failure/`.
+5. Run `npx playwright test desk.ui.spec.ts --project=ui --grep C3` to check the original pricing service. The expected total is $108.00. Run `npm test` again to restore the full 28-test dashboard.
+
+To step through the broken case in the Playwright Inspector, use `npm run demo:failure -- --debug` on a desktop with a graphical display. The failure command sets its switch only for the child process. A direct Playwright rerun uses the original service.
 
 ## Watch the retry reach the inbox
 
@@ -50,7 +66,7 @@ For Spanish, run `npm run evidence:es`. Use `npm run evidence:both` to record bo
 
 Each run starts fresh local services for the three [browser scenarios](evidence/scenarios.mjs). It writes three WebMs, three screenshots, a combined MP4, a JSON summary and an offline report under `test-results/evidence/en/` or `es/`. The root `index.html` opens the latest run. Recording one language replaces its own report and clears the combined player. Run `npm run evidence:check` with both reports to rebuild it. An explicit `--lang` flag (e.g. `npm run evidence -- --lang en`) overrides `PLAYCAST_LANG`.
 
-The [pinned Playcast distribution](vendor/zhaxoph-playcast-2.2.0.tgz) installs with `npm ci`. You do not need a token or an account with a package registry. The [Playcast Attribution License](vendor/PLAYCAST-LICENSE) applies to that package. Credit for these recordings goes to [Arturo Martinez (@zhaxoph)](https://github.com/zhaxoph).
+The [pinned Playcast distribution](vendor/zhaxoph-playcast-3.0.0.tgz) installs with `npm ci`. You do not need a token or an account with a package registry. The [Playcast Attribution License](vendor/PLAYCAST-LICENSE) applies to that package. Credit for these recordings goes to [Arturo Martinez (@zhaxoph)](https://github.com/zhaxoph).
 
 ## See the HTTP tests catch two bugs
 
@@ -104,7 +120,9 @@ The [GitHub Actions workflow](.github/workflows/test.yml) runs smoke on pull req
 
 Each [journey](perf/rental.k6.js) creates a quote, sends two confirmations together, reads the saved quote and checks the inbox. The initial p95 limits are **250 ms** for creation and each read, and **400 ms** for confirmation. Every check must pass. The [validator](perf/evaluate.js) also rejects incomplete measurements. These are proposed budgets for the demo.
 
-The run summary shows request counts, receipts and latency by step. Download `k6-smoke` or `k6-load` for the performance JSON, `playwright-report` for the test suite, `http-evidence` for the concurrent requests and `playcast-evidence` for the video report. Run `npm run test:contracts` without k6 to check the business assertions and rejection of incomplete reports.
+Download `playcast-report` for the interactive run, `playwright-report` for the native report, `k6-smoke` or `k6-load` for the performance JSON, `http-evidence` for concurrent requests and `playcast-evidence` for the separate gallery. Run `npm run test:contracts` without k6 to check the business assertions and rejection of incomplete reports.
+
+To include a separate k6 result, point `PLAYCAST_K6_SUMMARY` at the chosen profile's `summary.json` when starting Playwright. For example, in a Codespace use `PLAYCAST_K6_SUMMARY=performance-results/summary.json npm test` after a completed performance run. The report only imports an explicitly selected summary. Playwright does not run k6 or assume the two runs used the same revision.
 
 ## Try it by hand
 

@@ -36,6 +36,16 @@ The original performance measurements above apply only to the linked revision. T
 
 The [recording job](.github/workflows/test.yml) saves a separate `playcast-evidence` artifact for each tested revision. Shared screenshots and video contain only fictional data. Timings in the video include pauses for reading annotations and cannot be used to estimate latency.
 
+## Playcast 3 reporter verification
+
+The [reporting configuration](playwright.config.ts) writes a portable report independently of the gallery. [The report check](scripts/check-report.mjs) looks for 28 passing tests, nine distinct browser videos and HTTP evidence for all 19 API tests. The [failure exercise](scripts/demo-failure.mjs) reruns the real C3 test against the day-four pricing mutation. Check for a failed discount assertion, a 201 response with the wrong price, a screenshot and a trace. The diagnosis attached to this example comes from the controlled source change.
+
+A local comparison of the isolated HTTP services returned 201 for both C3 requests. The original service returned a $12.00 discount and $108.00 total. The changed copy returned a $0.00 discount and $120.00 total. The local Playwright demo failed at `tests/desk-value.ts:19` on the discount field. The generated report included the failed check, the broken quote response, the actual mutation at `app/rentals.mjs:30`, a screenshot, a video and a trace.
+
+The local 3.0.0 verification passed all 28 tests. The reporter produced nine annotated videos and recorded 111 HTTP exchanges across the run. The [workflow](.github/workflows/test.yml) checks the normal report before running the isolated failure exercise. It requires exit code 1 and verifies the specific C3 mismatch, response, video cue, trace and screenshot. The exercise writes to a separate directory.
+
+The GitHub Actions and k6 measurements above describe their linked revision only. Validate the new report artifact in CI before making claims about this revision in Codespaces or on a hosted runner.
+
 ## Reviewing a later change
 
 1. Record the commit, Actions link and profile. Compare the request count, verified receipts and samples per step in the k6 artifact with [the criteria](docs/aidlc/spec.md).

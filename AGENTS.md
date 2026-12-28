@@ -12,3 +12,5 @@ Run `npm run smoke`, `npm run prove`, `npm run test:contracts` and `npm run chec
 For changes to the automatic recorder, run `node scripts/check-recordings.mjs` after a full default test run. For gallery changes, run `npm run evidence:both` and inspect both languages and the timeline in `test-results/evidence/`. Share only reviewed synthetic samples. Keep the Playcast archive and its license in sync with the lockfile.
 
 Update the [review](REVIEW.md) with the evidence and what remains unknown. A maintainer decides whether to change a budget or publish the preview. Never weaken a test to obtain a passing run.
+
+For changes to Playcast reporting, run `node scripts/check-report.mjs` after the full default suite. Then run `npm run demo:failure` separately. Expect an exit code of 1 and use `node scripts/check-report.mjs failure` to verify the specific pricing error, trace, screenshot, video and HTTP payload. A runner crash must never count as a reproduced defect.

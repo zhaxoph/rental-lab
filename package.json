@@ -22,7 +22,9 @@
     "test": "npm run typecheck && npm run build:preview && playwright test",
     "test:api": "playwright test --project=api",
     "test:ui": "npm run build:preview && playwright test --project=ui",
-    "report": "playwright show-report",
+    "report": "node scripts/open-report.mjs",
+    "report:playwright": "playwright show-report",
+    "demo:failure": "node scripts/demo-failure.mjs",
     "evidence:en": "node evidence/run.mjs --lang en",
     "evidence:es": "node evidence/run.mjs --lang es",
     "evidence:both": "npm run evidence:es && npm run evidence:en && npm run evidence:check",
@@ -32,7 +34,7 @@
     "@playwright/test": "1.63.0",
     "playwright": "1.63.0",
     "@types/node": "22.20.4",
-    "@zhaxoph/playcast": "file:vendor/zhaxoph-playcast-2.2.0.tgz",
+    "@zhaxoph/playcast": "file:vendor/zhaxoph-playcast-3.0.0.tgz",
     "typescript": "6.0.3"
   }
 }
